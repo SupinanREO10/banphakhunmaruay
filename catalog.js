@@ -1,23 +1,3 @@
-// Ignore original seed rows still returned by older spreadsheets. A code alone can be reused.
-const seedProducts = new Set([
-  "N-PSILK-0001|ผ้าไหมพรีเมี่ยมยกดอก ทอมือแท้ 100%|8500",
-  "N-PSILK-0002|ผ้าไหมพรีเมี่ยมมัดหมี่ ลายราชสำนัก|9900",
-  "N-SILK-0001|ผ้าไหมมัดหมี่ลายโบราณ สีทองอิฐ|3900",
-  "N-DRESS-0004|เดรสผ้าไหมทรงสุภาพ สีเบจนวล|5200",
-  "N-SHIRT-0012|เสื้อผ้าไหมแขนสามส่วน ปักลายไทย|2450",
-  "N-SKIRT-0007|ผ้าถุงไหมทอมือ ลายดอกพิกุล|3200",
-  "U-SILK-0015|ผ้าไหมมือสอง ลายโบราณหายาก|2500",
-  "U-DRESS-0021|เดรสผ้าไทยมือสอง สภาพดี ทรงคลาสสิก|1800",
-  "U-SHIRT-0006|เสื้อคลุมผ้าไหมมือสอง สีม่วงเปลือกมังคุด|1650",
-]);
-
-const seedPromotions = new Set([
-  "PROMO001|ลดต้อนรับสมาชิกใหม่|2026-07-01|2026-07-31",
-  "PROMO002|Flash Sale ผ้าไหมพรีเมี่ยม|2026-07-03|2026-07-03",
-  "PROMO003|ส่งฟรีทั่วประเทศ|2026-06-15|2026-07-15",
-  "PROMO004|ลดล้างสต็อกสินค้ามือสอง|2026-05-01|2026-05-31",
-]);
-
 function shopDate(value) {
   const raw = String(value ?? '').trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
@@ -55,13 +35,7 @@ function catalogProducts(rows) {
     const channels = row.publishedTo ?? row.published_to;
     if (channels != null) product.publishedTo = channelList(channels);
     return product;
-  }).filter(p => (p.code || p.name) && !seedProducts.has([p.code, p.name, p.price].join('|')));
-}
-
-function catalogPromotions(rows) {
-  return (rows || []).filter(p => !seedPromotions.has(
-    [p.code, p.name, shopDate(p.start), shopDate(p.end)].join('|')
-  ));
+  }).filter(p => p.code || p.name);
 }
 
 async function getStorefront() {
@@ -75,7 +49,7 @@ async function getStorefront() {
     products: catalogProducts(data.products).filter(p => p.status !== 'ขายแล้ว'
       && (p.publishedTo == null || p.publishedTo.some(c => c.toLowerCase() === 'web' || c === 'เว็บแคตตาล็อก'))),
     categories: data.categories || [],
-    promotions: catalogPromotions(data.promotions)
+    promotions: data.promotions || []
   };
 }
 
