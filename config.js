@@ -5,3 +5,6 @@
    (ดูขั้นตอนเต็มในคู่มือติดตั้ง docs/คู่มือติดตั้ง.md ข้อ 2)
    ========================================================================== */
 const API_BASE_URL = "https://script.google.com/macros/s/AKfycbwzvDKvgKmGFQlIt_-daqQJ_cbl9QJYBAYWlI2nadLlAON-7Ia_OMzSw9Wdt4pEEctN/exec";
+
+// Optional Apps Script product photo service. Set after deploying gas/PhotoStorage.gs.
+const PHOTO_STORAGE_URL = '';

@@ -71,3 +71,14 @@ function productGallery(product) {
   const previews = productImages(product);
   return [...previews, ...productDetailImages(product).slice(previews.length)];
 }
+
+async function resolveProductImage(url) {
+  if (typeof PHOTO_STORAGE_URL === 'undefined' || !PHOTO_STORAGE_URL ||
+      !url.startsWith(PHOTO_STORAGE_URL + '?photo=')) return url;
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!data.ok || !/^data:image\/(?:jpeg|png|webp);base64,/.test(data.image)) {
+    throw new Error('เปิดไฟล์ภาพความละเอียดสูงไม่ได้');
+  }
+  return data.image;
+}

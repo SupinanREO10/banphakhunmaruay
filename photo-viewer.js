@@ -12,6 +12,7 @@ const photoHint = document.getElementById('photoHint');
 let viewingProduct;
 let photoIndex = 0;
 let zoom = 1;
+let photoRequest = 0;
 
 function setPhotoZoom(value) {
   const width = photoViewport.clientWidth;
@@ -34,7 +35,18 @@ function showProductPhoto(index) {
   photoIndex = Math.max(0, Math.min(images.length - 1, index));
   photoFull.alt = viewingProduct.name + ' รูปที่ ' + (photoIndex + 1);
   photoHint.textContent = 'กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า';
-  photoFull.src = viewingProduct.detailImages?.[photoIndex] || images[photoIndex];
+  photoFull.src = images[photoIndex];
+  const detail = viewingProduct.detailImages?.[photoIndex];
+  const request = ++photoRequest;
+  if (detail && detail !== images[photoIndex]) {
+    resolveProductImage(detail).then(source => {
+      if (photoDialog.open && request === photoRequest) photoFull.src = source;
+    }).catch(() => {
+      if (photoDialog.open && request === photoRequest) {
+        photoHint.textContent = 'เปิดภาพความละเอียดสูงไม่ได้ กำลังใช้ภาพย่อ';
+      }
+    });
+  }
   photoCount.textContent = (photoIndex + 1) + ' / ' + images.length;
   photoPrevious.disabled = photoIndex === 0;
   photoNext.disabled = photoIndex === images.length - 1;
@@ -49,7 +61,10 @@ function openProductPhotos(product, index) {
 }
 
 document.getElementById('photoClose').addEventListener('click', () => photoDialog.close());
-photoDialog.addEventListener('close', () => photoFull.removeAttribute('src'));
+photoDialog.addEventListener('close', () => {
+  photoRequest++;
+  photoFull.removeAttribute('src');
+});
 photoDialog.addEventListener('click', event => {
   if (event.target !== photoDialog) return;
   const bounds = photoDialog.getBoundingClientRect();
