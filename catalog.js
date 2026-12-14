@@ -53,7 +53,11 @@ async function getStorefront() {
   };
 }
 
-function productImage(product) {
-  const url = product.spec?.imageUrl || product.imageUrl || product.image_url || product.images?.[0];
-  return typeof url === 'string' && /^https:\/\//i.test(url) ? url : '';
+function productImages(product) {
+  const spec = product.spec || {};
+  const cover = spec.imageUrl || product.imageUrl || product.image_url;
+  const photos = spec.photos || product.images || [];
+  const sources = [cover, ...(Array.isArray(photos) ? photos : [])];
+  return [...new Set(sources.filter(src => typeof src === 'string' &&
+    (/^https:\/\//i.test(src) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/i.test(src))))];
 }

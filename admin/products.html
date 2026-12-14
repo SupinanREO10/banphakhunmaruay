@@ -150,7 +150,16 @@
       <!-- รูปภาพ / ไฮไลท์ / ปลายทางเผยแพร่ -->
       <div class="form-grid mt-16">
         <div class="form-field full">
-          <label for="fImageUrl">ลิงก์รูปสินค้า</label>
+          <label for="fPhotos">แนบรูปสินค้า</label>
+          <input type="file" id="fPhotos" accept="image/jpeg,image/png,image/webp" multiple />
+          <div class="hint">เลือกพร้อมกันได้ 1–4 รูป ระบบจะย่อรูปและใช้ชุดใหม่แทนรูปเดิมเมื่อบันทึก</div>
+          <div id="photoPreview" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          <div id="photoStatus" role="status"></div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="restorePhotos">คืนค่ารูปเดิม</button>
+            <button type="button" class="btn btn-outline btn-sm" id="clearPhotos">ล้างรูปทั้งหมด</button>
+          </div>
+          <label for="fImageUrl">หรือใส่ลิงก์รูปปก</label>
           <input type="url" id="fImageUrl" placeholder="https://…" />
           <div class="hint">ใช้ลิงก์ HTTPS ที่เปิดดูรูปได้โดยตรง ลูกค้าจะเห็นรูปเมื่อระบบส่งลิงก์มาที่หน้าร้าน</div>
         </div>
@@ -182,7 +191,7 @@
   </div>
 </div>
 
-<script src="../catalog.js?v=20261214"></script>
+<script src="../catalog.js?v=20261214photos"></script>
 <script src="assets/admin-data.js?v=20261214"></script>
 <script src="assets/admin.js"></script>
 <script src="../config.js"></script>
@@ -193,6 +202,115 @@
 
   let currentEditIndex = -1;
   let currentEditCode = '';
+
+  const fileInput = document.getElementById('fPhotos');
+  const linkInput = document.getElementById('fImageUrl');
+  const preview = document.getElementById('photoPreview');
+  const photoStatus = document.getElementById('photoStatus');
+  const publishButton = document.getElementById('btnPublishProduct');
+  let photos = [];
+  let uploadVersion = 0;
+  let savingProduct = false;
+
+  function showPreview() {
+    preview.innerHTML = '';
+    const urls = productImages({ spec: { photos, imageUrl: linkInput.value.trim() } });
+    urls.forEach((url, index) => {
+      const img = document.createElement('img');
+      img.src = url;
+      img.referrerPolicy = 'no-referrer';
+      img.alt = 'รูปสินค้า ' + (index + 1);
+      img.style.cssText = 'width:90px;height:110px;object-fit:contain;border-radius:8px';
+      img.onerror = () => { photoStatus.textContent = 'เปิดรูปไม่ได้ กรุณาตรวจไฟล์หรือลิงก์รูป'; };
+      preview.appendChild(img);
+    });
+  }
+
+  function resetPhotos(spec = {}) {
+    if (savingProduct) return;
+    uploadVersion++;
+    photos = Array.isArray(spec.photos) ? spec.photos.slice() : [];
+    linkInput.value = spec.imageUrl || '';
+    fileInput.value = '';
+    photoStatus.textContent = '';
+    publishButton.disabled = false;
+    showPreview();
+  }
+
+  // Keep the combined image data and product details within one Sheets cell.
+  async function encodePhoto(file, budget) {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const source = new Image();
+      source.src = objectUrl;
+      await source.decode();
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      const longest = Math.max(source.naturalWidth, source.naturalHeight);
+      for (let size = Math.min(longest, 1100); size >= 1; size = Math.floor(size * 0.8)) {
+        canvas.width = Math.max(1, Math.round(source.naturalWidth * size / longest));
+        canvas.height = Math.max(1, Math.round(source.naturalHeight * size / longest));
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        for (const quality of [0.88, 0.77, 0.65]) {
+          let image = canvas.toDataURL('image/webp', quality);
+          if (!image.startsWith('data:image/webp;')) image = canvas.toDataURL('image/jpeg', quality);
+          if (image.startsWith('data:image/') && image.length <= budget) return image;
+        }
+        if (size <= 180) break;
+      }
+      throw new Error('รูปใหญ่เกินไป');
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  fileInput.addEventListener('change', async () => {
+    const files = Array.from(fileInput.files);
+    if (!files.length) return;
+    if (savingProduct) return;
+    const version = ++uploadVersion;
+    publishButton.disabled = true;
+    photoStatus.textContent = 'กำลังเตรียมรูป…';
+    try {
+      if (files.length > 4) throw new Error('เลือกได้ไม่เกิน 4 รูป');
+      const next = [];
+      for (const file of files) {
+        next.push(await encodePhoto(file, Math.floor(45000 / files.length)));
+        if (version !== uploadVersion) return;
+      }
+      photos = next;
+      linkInput.value = '';
+      showPreview();
+      photoStatus.textContent = 'พร้อมบันทึก ' + photos.length + ' รูป';
+      publishButton.disabled = false;
+    } catch (err) {
+      if (version !== uploadVersion) return;
+      photoStatus.textContent = 'อ่านรูปไม่ได้ กรุณาเลือกใหม่ไม่เกิน 4 รูป หรือกดคืนค่ารูปเดิม';
+    } finally {
+      if (version === uploadVersion) fileInput.value = '';
+    }
+  });
+  linkInput.addEventListener('change', showPreview);
+  document.getElementById('clearPhotos').addEventListener('click', () => resetPhotos());
+  document.getElementById('restorePhotos').addEventListener('click', () => {
+    resetPhotos(ADMIN_PRODUCTS[currentEditIndex]?.spec);
+  });
+
+  async function canDisplayImages(urls) {
+    try {
+      await Promise.all(urls.map(url => {
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.src = url;
+        return img.decode();
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function categoryOptionsFor(mainCat){
     return ADMIN_CATEGORIES
@@ -259,7 +377,7 @@
     return `
       <tr>
         <td class="cell-strong">${escapeHtml(p.code)}${p.highlight ? ' <span class="badge badge-gold">&#9813;</span>' : ''}</td>
-        <td>${escapeHtml(p.name)}</td>
+        <td>${productImages(p).length ? `<img src="${safeAttr(productImages(p)[0])}" alt="รูปสินค้า" loading="lazy" referrerpolicy="no-referrer" style="width:64px;height:76px;object-fit:contain;display:block">` : '<span class="cell-muted">ยังไม่มีรูป</span><br>'}${escapeHtml(p.name)}</td>
         <td>${p.mainCat === 'new' ? 'สินค้าใหม่ มือ 1' : 'สินค้ามือสอง'}<div class="cell-muted">${escapeHtml(p.type)}</div></td>
         <td>${specSummaryHtml(p.spec)}</td>
         <td>${formatBaht(p.price)}<div class="cell-muted">ทุน ${formatBaht(p.cost || 0)}</div></td>
@@ -304,9 +422,10 @@
   ['filterMainCat','filterStatus'].forEach(id => document.getElementById(id).addEventListener('change', renderProductsTable));
 
   function openAddModal(){
+    if (savingProduct) return;
     currentEditIndex = -1;
     currentEditCode = '';
-    document.getElementById('fImageUrl').value = '';
+    resetPhotos();
     document.getElementById('productModalTitle').textContent = 'เพิ่มสินค้าใหม่';
     document.getElementById('editingCode').value = '';
     document.getElementById('fMainCat').value = 'new';
@@ -324,10 +443,11 @@
   document.getElementById('btnAddProduct').addEventListener('click', openAddModal);
 
   function editProduct(idx){
+    if (savingProduct) return;
     currentEditIndex = idx;
     const p = ADMIN_PRODUCTS[idx];
     currentEditCode = p.code;
-    document.getElementById('fImageUrl').value = p.spec.imageUrl || '';
+    resetPhotos(p.spec);
     document.getElementById('productModalTitle').textContent = 'แก้ไขสินค้า: ' + p.code;
     document.getElementById('editingCode').value = p.code;
     document.getElementById('fMainCat').value = p.mainCat;
@@ -348,6 +468,7 @@
   }
 
   async function deleteProduct(idx){
+    if (savingProduct) return;
     const p = ADMIN_PRODUCTS[idx];
     if(!confirm(`ยืนยันลบสินค้า "${p.name}" (${p.code}) ?`)) return;
     try {
@@ -366,8 +487,11 @@
     catch { /* A private browser may block cross-tab updates. */ }
   }
 
-  async function checkPublished(product, channels, status, imageUrl) {
+  async function checkPublished(product, channels, status, expectedImages) {
     const prefix = 'บันทึก ' + product.code + ' แล้ว ';
+    if (JSON.stringify(productImages(product)) !== JSON.stringify(expectedImages)) {
+      return prefix + 'แต่รูปที่อ่านกลับจากชีตไม่ตรงกับที่เลือก กรุณาตรวจการบันทึก spec ใน Apps Script';
+    }
     if (status === 'ขายแล้ว') return prefix + 'สินค้าที่ขายแล้วจะซ่อนจากหน้าร้าน';
     if (!channels.includes('web')) return prefix + 'หากต้องการให้แสดงหน้าร้าน ให้เลือกเว็บแคตตาล็อก';
     try {
@@ -377,14 +501,19 @@
       if (item.name !== product.name || item.price !== product.price || item.status !== product.status) {
         return prefix + 'แต่หน้าร้านยังแสดงข้อมูลเดิม กรุณาโหลดหน้าร้านใหม่';
       }
-      if (imageUrl && productImage(item) !== imageUrl) return prefix + 'หน้าร้านได้รับสินค้าแล้ว แต่ยังไม่ได้รับลิงก์รูป';
-      return prefix + 'ตรวจพบสินค้าในแคตตาล็อกหน้าร้านแล้ว';
+      if (JSON.stringify(productImages(item)) !== JSON.stringify(expectedImages)) {
+        return prefix + 'รูปอยู่ในหลังบ้านแล้ว แต่หน้าร้านได้รับรูปไม่ครบ กรุณาตรวจ storefront.get ใน Apps Script';
+      }
+      if (!expectedImages.length) return prefix + 'หน้าร้านได้รับสินค้าแล้ว ยังไม่มีรูป';
+      if (!await canDisplayImages(expectedImages)) return prefix + 'แต่เปิดรูปไม่ได้ กรุณาตรวจลิงก์รูป';
+      return prefix + 'ตรวจพบสินค้าและเปิดรูปได้ครบ ' + expectedImages.length + ' รูปที่หน้าร้าน';
     } catch {
       return prefix + 'แต่ตรวจสอบหน้าร้านไม่ได้ในขณะนี้';
     }
   }
 
   document.getElementById('btnPublishProduct').addEventListener('click', async function(){
+    if (savingProduct || publishButton.disabled) return;
     updateNamePreview();
     const name = document.getElementById('fName').value.trim();
     const price = Number(document.getElementById('fPrice').value);
@@ -412,8 +541,16 @@
       return;
     }
     if (imageUrl) spec.imageUrl = imageUrl;
+    delete spec.photos;
+    if (photos.length) spec.photos = photos.slice();
+    if (JSON.stringify(spec).length > 49000) {
+      alert('ข้อมูลรูปและรายละเอียดใหญ่เกินไป กรุณาลดจำนวนรูป');
+      return;
+    }
+    const expectedImages = productImages({ spec });
 
     const btn = document.getElementById('btnPublishProduct');
+    savingProduct = true;
     btn.disabled = true;
     const editing = currentEditIndex >= 0;
     const payload = { name, mainCat, type, price, cost, stock, status, highlight, publishedTo: channels, spec };
@@ -421,6 +558,10 @@
     const previousCodes = new Set(ADMIN_PRODUCTS.map(p => p.code));
     let accepted = false;
     try {
+      if (imageUrl && !await canDisplayImages([imageUrl])) {
+        alert('ไม่สามารถเปิดลิงก์รูปปกได้ กรุณาตรวจลิงก์หรือเลือกไฟล์จากเครื่อง');
+        return;
+      }
       const result = await apiCall(editing ? 'product.update' : 'product.create', payload);
       accepted = true;
       closeModal('productModal');
@@ -442,11 +583,11 @@
         saveStatus.textContent = 'ระบบรับคำขอแล้ว แต่ยังไม่พบรายการในชีต กรุณาโหลดใหม่เพื่อตรวจสอบก่อนเพิ่มซ้ำ';
         return;
       }
-      saveStatus.textContent = await checkPublished(saved, channels, status, imageUrl);
+      saveStatus.textContent = await checkPublished(saved, channels, status, expectedImages);
     } catch(err) {
       if (accepted) saveStatus.textContent = 'ระบบรับคำขอแล้ว แต่โหลดรายการกลับไม่ได้ กรุณาโหลดใหม่ก่อนเพิ่มซ้ำ';
       showApiError(err);
-    } finally { btn.disabled = false; }
+    } finally { savingProduct = false; btn.disabled = false; }
   });
 
   (async function init(){
