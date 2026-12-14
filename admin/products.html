@@ -5,21 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>จัดการสินค้า | ระบบหลังบ้าน บ้านผ้าคุณมารวย</title>
 
-<!--
-  ==========================================================================
-  ร่างระบบหลังบ้าน — หน้าจัดการสินค้า (ตรงกับเอกสารส่วนที่ 9.1)
-  แอดมินกรอกข้อมูล + สเปกเฉพาะตามหมวด + ต้นทุน + อัปโหลดรูปครั้งเดียว
-  แล้วเลือกปลายทางเผยแพร่ (LINE OA / เพจ 2 เพจ / เว็บแคตตาล็อก) กดเผยแพร่ครั้งเดียว
-  TODO ก่อนใช้งานจริง:
-  1) เชื่อมฟอร์มกับ Google Apps Script Web App เพื่อบันทึกลงแท็บ products จริง
-  2) เชื่อมอัปโหลดรูปกับคลังภาพกลาง (Cloudinary) + ติดลายน้ำอัตโนมัติตามหมวด
-  3) เชื่อมปุ่ม "เผยแพร่" กับ Facebook Graph API และ LINE Messaging API จริง
-  4) ข้อมูลที่เพิ่ม/แก้ไขในหน้านี้อยู่ในหน่วยความจำเบราว์เซอร์เท่านั้น
-     (รีเฟรชหน้าแล้วจะกลับเป็นข้อมูลตัวอย่างเดิม)
-  5) ฟิลด์สเปกของหมวด "ผ้าไหมกรอบรูปที่ระลึก" และ "ผ้าพันคอ/คลุมไหล่" ยังใช้
-     แบบฟอร์มผ้าไหมทั่วไปเป็นค่าเริ่มต้น รอผู้ใช้ยืนยันฟิลด์ที่ต้องการจริง
-  ==========================================================================
--->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,10 +30,7 @@
     </div>
 
     <div class="content">
-      <div class="draft-banner">
-        <span class="ic">&#128274;</span>
-        <div>การเพิ่ม/แก้ไข/ลบสินค้าบันทึกลงแท็บ <code>products</code> ใน Google Sheets จริงแล้ว (ยังไม่เชื่อมอัปโหลดรูปจริง — ดูข้อ 6 ในคู่มือติดตั้ง)</div>
-      </div>
+      <div class="draft-banner" id="saveStatus" role="status">กำลังโหลดข้อมูลสินค้า…</div>
 
       <div class="panel">
         <div class="panel-head">
@@ -56,7 +38,7 @@
             <h2>รายการสินค้าทั้งหมด</h2>
             <div class="sub"><span id="productCount"></span></div>
           </div>
-          <button class="btn btn-gold" id="btnAddProduct">&#10133; เพิ่มสินค้าใหม่</button>
+          <button class="btn btn-gold" id="btnAddProduct" disabled>&#10133; เพิ่มสินค้าใหม่</button>
         </div>
 
         <div class="toolbar">
@@ -168,13 +150,9 @@
       <!-- รูปภาพ / ไฮไลท์ / ปลายทางเผยแพร่ -->
       <div class="form-grid mt-16">
         <div class="form-field full">
-          <label>รูปภาพสินค้า</label>
-          <div class="upload-box">
-            <div class="ic">&#128247;</div>
-            อัปโหลดรูปสินค้า (ตัวอย่าง — ยังไม่เชื่อมคลังภาพจริง)<br>
-            <span class="hint">ระบบจะติดลายน้ำอัตโนมัติตามหมวด: มือ 1 ใช้ลายน้ำ &ldquo;บ้านผ้าคุณมารวย&rdquo;, มือ 2 ใช้ลายน้ำ &ldquo;ไหมใหม่ไม่ใหม่&rdquo;</span>
-            <div class="mt-16"><input type="file" accept="image/*" multiple /></div>
-          </div>
+          <label for="fImageUrl">ลิงก์รูปสินค้า</label>
+          <input type="url" id="fImageUrl" placeholder="https://…" />
+          <div class="hint">ใช้ลิงก์ HTTPS ที่เปิดดูรูปได้โดยตรง ลูกค้าจะเห็นรูปเมื่อระบบส่งลิงก์มาที่หน้าร้าน</div>
         </div>
 
         <div class="form-field full">
@@ -193,21 +171,22 @@
             <label class="checkbox-row"><input type="checkbox" value="fb1" /> &#128240; เพจบ้านผ้าคุณมารวย</label>
             <label class="checkbox-row"><input type="checkbox" value="fb2" /> &#128240; เพจไหมใหม่ไม่ใหม่</label>
           </div>
-          <div class="hint">เลือกได้หลายช่องทาง ระบบจะบันทึกสถิติการเผยแพร่ไว้ในหน้า &ldquo;วิเคราะห์ผลงาน&rdquo;</div>
+          <div class="hint">เลือกเว็บแคตตาล็อกเพื่อแสดงบนหน้าร้าน ส่วน LINE และ Facebook เก็บเป็นข้อมูลช่องทางเท่านั้น</div>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-outline" onclick="closeModal('productModal')">ยกเลิก</button>
-      <button class="btn btn-gold" id="btnPublishProduct">&#128228; เผยแพร่สินค้า</button>
+      <button class="btn btn-gold" id="btnPublishProduct">บันทึกสินค้า</button>
     </div>
   </div>
 </div>
 
-<script src="assets/admin-data.js"></script>
+<script src="../catalog.js?v=20261214"></script>
+<script src="assets/admin-data.js?v=20261214"></script>
 <script src="assets/admin.js"></script>
 <script src="../config.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=20261214"></script>
 <script>
   requireLogin();
   renderSidebar('products');
@@ -326,6 +305,8 @@
 
   function openAddModal(){
     currentEditIndex = -1;
+    currentEditCode = '';
+    document.getElementById('fImageUrl').value = '';
     document.getElementById('productModalTitle').textContent = 'เพิ่มสินค้าใหม่';
     document.getElementById('editingCode').value = '';
     document.getElementById('fMainCat').value = 'new';
@@ -341,12 +322,12 @@
     openModal('productModal');
   }
   document.getElementById('btnAddProduct').addEventListener('click', openAddModal);
-  if(new URLSearchParams(location.search).get('new') === '1'){ openAddModal(); }
 
   function editProduct(idx){
     currentEditIndex = idx;
     const p = ADMIN_PRODUCTS[idx];
     currentEditCode = p.code;
+    document.getElementById('fImageUrl').value = p.spec.imageUrl || '';
     document.getElementById('productModalTitle').textContent = 'แก้ไขสินค้า: ' + p.code;
     document.getElementById('editingCode').value = p.code;
     document.getElementById('fMainCat').value = p.mainCat;
@@ -371,10 +352,36 @@
     if(!confirm(`ยืนยันลบสินค้า "${p.name}" (${p.code}) ?`)) return;
     try {
       await apiCall('product.delete', { code: p.code });
+      notifyStorefront();
       await loadAdminData();
       renderProductsTable();
       showToast('ลบสินค้าเรียบร้อย', '&#128465;&#65039;');
     } catch(err){ showApiError(err); }
+  }
+
+  const saveStatus = document.getElementById('saveStatus');
+
+  function notifyStorefront() {
+    try { localStorage.setItem('maruay.catalogUpdated', String(Date.now())); }
+    catch { /* A private browser may block cross-tab updates. */ }
+  }
+
+  async function checkPublished(product, channels, status, imageUrl) {
+    const prefix = 'บันทึก ' + product.code + ' แล้ว ';
+    if (status === 'ขายแล้ว') return prefix + 'สินค้าที่ขายแล้วจะซ่อนจากหน้าร้าน';
+    if (!channels.includes('web')) return prefix + 'หากต้องการให้แสดงหน้าร้าน ให้เลือกเว็บแคตตาล็อก';
+    try {
+      const catalog = await getStorefront();
+      const item = catalog.products.find(p => p.code === product.code);
+      if (!item) return prefix + 'แต่หน้าร้านยังไม่ได้รับสินค้าจาก Apps Script กรุณาตรวจช่องทาง web และสถานะหมวดหมู่';
+      if (item.name !== product.name || item.price !== product.price || item.status !== product.status) {
+        return prefix + 'แต่หน้าร้านยังแสดงข้อมูลเดิม กรุณาโหลดหน้าร้านใหม่';
+      }
+      if (imageUrl && productImage(item) !== imageUrl) return prefix + 'หน้าร้านได้รับสินค้าแล้ว แต่ยังไม่ได้รับลิงก์รูป';
+      return prefix + 'ตรวจพบสินค้าในแคตตาล็อกหน้าร้านแล้ว';
+    } catch {
+      return prefix + 'แต่ตรวจสอบหน้าร้านไม่ได้ในขณะนี้';
+    }
   }
 
   document.getElementById('btnPublishProduct').addEventListener('click', async function(){
@@ -383,7 +390,11 @@
     const price = Number(document.getElementById('fPrice').value);
     const cost = Number(document.getElementById('fCost').value) || 0;
     const stock = Number(document.getElementById('fStock').value || 0);
-    if(!name || !price){
+    if (!document.getElementById('fStock').value || stock < 0 || !Number.isInteger(stock)) {
+      alert('กรุณาระบุจำนวนคงเหลือเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
+      return;
+    }
+    if(!name || price <= 0 || !Number.isFinite(price)){
       alert('กรุณาเลือกประเภทสินค้า กรอกสเปกให้เพียงพอสำหรับสร้างชื่อ และกรอกราคาขายให้ครบถ้วน');
       return;
     }
@@ -392,32 +403,65 @@
     const status = document.getElementById('fStatus').value;
     const highlight = document.getElementById('fHighlight').checked;
     const channels = Array.from(document.querySelectorAll('#fChannels input:checked')).map(cb => cb.value);
-    const spec = collectSpecFromForm(type);
+    const originalSpec = currentEditIndex >= 0 ? ADMIN_PRODUCTS[currentEditIndex].spec : {};
+    const spec = { ...originalSpec, ...collectSpecFromForm(type) };
+    delete spec.imageUrl;
+    const imageUrl = document.getElementById('fImageUrl').value.trim();
+    if (imageUrl && (!/^https:\/\//i.test(imageUrl) || !document.getElementById('fImageUrl').checkValidity())) {
+      alert('กรุณาใช้ลิงก์รูปภาพที่ขึ้นต้นด้วย https://');
+      return;
+    }
+    if (imageUrl) spec.imageUrl = imageUrl;
 
     const btn = document.getElementById('btnPublishProduct');
     btn.disabled = true;
+    const editing = currentEditIndex >= 0;
+    const payload = { name, mainCat, type, price, cost, stock, status, highlight, publishedTo: channels, spec };
+    if (editing) payload.code = currentEditCode;
+    const previousCodes = new Set(ADMIN_PRODUCTS.map(p => p.code));
+    let accepted = false;
     try {
-      if(currentEditIndex >= 0){
-        await apiCall('product.update', { code: currentEditCode, name, mainCat, type, price, cost, stock, status, highlight, publishedTo: channels, spec });
-        await loadAdminData();
-        closeModal('productModal');
-        renderProductsTable();
-        showToast('บันทึกการแก้ไขสินค้าเรียบร้อย', '&#9989;');
-      } else {
-        await apiCall('product.create', { name, mainCat, type, price, cost, stock, status, highlight, publishedTo: channels, spec });
-        await loadAdminData();
-        closeModal('productModal');
-        renderProductsTable();
-        showToast('เผยแพร่สินค้าใหม่เรียบร้อย และบันทึกสถิติการเผยแพร่แล้ว', '&#128228;');
+      const result = await apiCall(editing ? 'product.update' : 'product.create', payload);
+      accepted = true;
+      closeModal('productModal');
+      notifyStorefront();
+      saveStatus.textContent = 'กำลังตรวจสอบรายการที่บันทึก…';
+      await loadAdminData();
+      const code = payload.code || result?.code || result?.product?.code;
+      const saved = ADMIN_PRODUCTS.find(p => code ? p.code === String(code)
+        : !previousCodes.has(p.code) && p.name === name && p.price === price);
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterMainCat').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      if (saved) {
+        ADMIN_PRODUCTS.splice(ADMIN_PRODUCTS.indexOf(saved), 1);
+        ADMIN_PRODUCTS.unshift(saved);
       }
-    } catch(err){ showApiError(err); } finally { btn.disabled = false; }
+      renderProductsTable();
+      if (!saved) {
+        saveStatus.textContent = 'ระบบรับคำขอแล้ว แต่ยังไม่พบรายการในชีต กรุณาโหลดใหม่เพื่อตรวจสอบก่อนเพิ่มซ้ำ';
+        return;
+      }
+      saveStatus.textContent = await checkPublished(saved, channels, status, imageUrl);
+    } catch(err) {
+      if (accepted) saveStatus.textContent = 'ระบบรับคำขอแล้ว แต่โหลดรายการกลับไม่ได้ กรุณาโหลดใหม่ก่อนเพิ่มซ้ำ';
+      showApiError(err);
+    } finally { btn.disabled = false; }
   });
 
   (async function init(){
-    try { await loadAdminData(); } catch(err){ showApiError(err); return; }
-    refreshTypeOptions();
-    renderSpecFields();
-    renderProductsTable();
+    try {
+      await loadAdminData();
+      renderProductsTable();
+      document.getElementById('btnAddProduct').disabled = false;
+      saveStatus.textContent = ADMIN_CATEGORIES.some(c => c.status === 'เปิด')
+        ? 'เลือกเว็บแคตตาล็อกเมื่อต้องการแสดงสินค้าบนหน้าร้าน'
+        : 'กรุณาเปิดหมวดหมู่สินค้าก่อนเพิ่มสินค้า';
+      if (new URLSearchParams(location.search).get('new') === '1') openAddModal();
+    } catch(err) {
+      saveStatus.textContent = 'โหลดสินค้าไม่สำเร็จ กรุณาโหลดหน้าใหม่';
+      showApiError(err);
+    }
   })();
 </script>
 </body>

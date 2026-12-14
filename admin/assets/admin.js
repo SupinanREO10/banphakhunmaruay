@@ -1,10 +1,3 @@
-/* ==========================================================================
-   admin.js — ฟังก์ชันกลางสำหรับระบบหลังบ้าน (ร่าง/Draft)
-   สร้างเมนูด้านข้าง (sidebar) แบบสคริปต์เดียวใช้ร่วมทุกหน้า, ตัวช่วย modal/toast,
-   และ helper จัดรูปแบบตัวเลข/สถานะ ทั้งหมดยังเป็นข้อมูลจำลอง ไม่เชื่อมต่อ
-   Google Apps Script จริง (ดูจุด TODO ในแต่ละหน้า)
-   ========================================================================== */
-
 const NAV_ITEMS = [
   { key:"dashboard",   href:"index.html",       icon:"&#127968;", label:"แดชบอร์ด" },
   { key:"products",    href:"products.html",    icon:"&#129525;", label:"จัดการสินค้า" },
@@ -32,7 +25,7 @@ function renderSidebar(activeKey){
         <img src="../logo หลัก.png" alt="โลโก้" />
         <div>
           <div class="name">บ้านผ้าคุณมารวย</div>
-          <div class="sub">ระบบหลังบ้าน (ร่าง)</div>
+          <div class="sub">ระบบหลังบ้าน</div>
         </div>
       </div>
       <nav>

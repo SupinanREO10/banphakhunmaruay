@@ -5,16 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>แดชบอร์ด | ระบบหลังบ้าน บ้านผ้าคุณมารวย</title>
 
-<!--
-  ==========================================================================
-  ร่างระบบหลังบ้าน (Draft Admin Backend) — บ้านผ้าคุณมารวย
-  หน้านี้เป็นแดชบอร์ดภาพรวม ใช้ข้อมูลจำลองทั้งหมดจาก assets/admin-data.js
-  TODO ก่อนใช้งานจริง:
-  1) เชื่อม KPI และตารางกับ Google Apps Script Web App (อ่านจาก Sheets จริง)
-  2) เพิ่มระบบยืนยันตัวตนแอดมิน (ตอนนี้ยังไม่มีการล็อกอิน/สิทธิ์การเข้าถึง)
-  3) เชื่อมกราฟยอดขายกับข้อมูล orders จริงแทน ADMIN_SALES_7D
-  ==========================================================================
--->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +45,7 @@
           <div class="panel-head">
             <div>
               <h2>ยอดขาย 7 วันล่าสุด</h2>
-              <div class="sub">ข้อมูลตัวอย่าง — เชื่อมกับแท็บ orders จริงภายหลัง</div>
+              <div class="sub">รวมคำสั่งซื้อที่ยังไม่ถูกยกเลิก</div>
             </div>
           </div>
           <div class="bar-chart" id="salesChart"></div>
@@ -129,10 +119,11 @@
   </div>
 </div>
 
-<script src="assets/admin-data.js"></script>
+<script src="../catalog.js?v=20261214"></script>
+<script src="assets/admin-data.js?v=20261214"></script>
 <script src="assets/admin.js"></script>
 <script src="../config.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=20261214"></script>
 <script>
 requireLogin();
 renderSidebar('dashboard');
@@ -147,7 +138,7 @@ renderSidebar('dashboard');
   const activeProducts = ADMIN_PRODUCTS.filter(p => p.status !== "ขายแล้ว").length;
 
   const kpis = [
-    { label:"ยอดขายวันนี้", value: formatBaht(todaySales), icon:"&#128176;", bg:"var(--ok-bg)", color:"var(--ok)", trend:"เทียบเมื่อวาน +18%", trendClass:"up" },
+    { label:"ยอดขายวันนี้", value: formatBaht(todaySales), icon:"&#128176;", bg:"var(--ok-bg)", color:"var(--ok)", trend:"รวมออเดอร์รอชำระเงิน", trendClass:"up" },
     { label:"ออเดอร์รอดำเนินการ", value: pendingOrders + " รายการ", icon:"&#128230;", bg:"var(--warn-bg)", color:"var(--warn)", trend:"ต้องติดตาม", trendClass:"" },
     { label:"สินค้าใกล้หมด/หมดสต็อก", value: lowStock.length + " รายการ", icon:"&#9888;&#65039;", bg:"var(--danger-bg)", color:"var(--danger)", trend:"ควรเติมสต็อก", trendClass:"down" },
     { label:"สินค้าที่เปิดขายทั้งหมด", value: activeProducts + " รายการ", icon:"&#129525;", bg:"var(--info-bg)", color:"var(--info)", trend:"ทุกหมวดรวมกัน", trendClass:"" },
@@ -164,11 +155,11 @@ renderSidebar('dashboard');
   `).join('');
 
   // ---------------- Bar chart ยอดขาย 7 วัน ----------------
-  const maxVal = Math.max(...ADMIN_SALES_7D.map(d => d.value));
+  const maxVal = Math.max(1, ...ADMIN_SALES_7D.map(d => d.value));
   document.getElementById('salesChart').innerHTML = ADMIN_SALES_7D.map(d => `
     <div class="bar-col">
       <div class="bar-val">${formatNumber(d.value)}</div>
-      <div class="bar" style="height:${Math.max(8, Math.round((d.value / maxVal) * 120))}px;"></div>
+      <div class="bar" style="height:${Math.max(0, Math.round((d.value / maxVal) * 120))}px;"></div>
       <div class="bar-day">${d.day}</div>
     </div>
   `).join('');
@@ -184,7 +175,7 @@ renderSidebar('dashboard');
       <td>${badgeHtml(o.status, ORDER_STATUS_BADGE[o.status] || 'badge-gray')}</td>
       <td class="cell-muted">${escapeHtml(o.date)}</td>
     </tr>
-  `).join('');
+  `).join('') || '<tr class="empty-row"><td colspan="6">ยังไม่มีคำสั่งซื้อ</td></tr>';
 
   // ---------------- สินค้าใกล้หมด ----------------
   if(lowStock.length === 0){

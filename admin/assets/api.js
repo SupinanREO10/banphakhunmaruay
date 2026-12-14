@@ -67,10 +67,8 @@ function replaceArrayContents(arr, items) {
   (items || []).forEach((item) => arr.push(item));
 }
 
-// ดึงข้อมูลทั้งหมดจาก backend มาแทนที่ข้อมูลตัวอย่างใน admin-data.js
-// (ตัวแปร ADMIN_* ยังเป็น const เดิม แต่แก้ "เนื้อหา" ในอาร์เรย์แทนการสร้างใหม่)
 async function loadAdminData() {
-  const data = await apiCall('data.listAll', {});
+  const data = cleanAdminData(await apiCall('data.listAll', {}));
   replaceArrayContents(ADMIN_PRODUCTS, data.products);
   replaceArrayContents(ADMIN_CATEGORIES, data.categories);
   replaceArrayContents(ADMIN_ORDERS, data.orders);

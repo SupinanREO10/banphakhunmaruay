@@ -414,15 +414,6 @@
 
   .bg-alt{ background: var(--ivory); }
 
-  /* ---------- Testimonial / social proof ---------- */
-  .proof-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
-  @media (max-width:900px){ .proof-grid{ grid-template-columns:1fr; } }
-  .proof-card{
-    background: var(--cream-2); border-radius: var(--radius); padding: 26px;
-  }
-  .proof-card .stars{ color: var(--gold); font-size:16px; margin-bottom:10px; letter-spacing:2px; }
-  .proof-card p{ font-size:15px; color: var(--brown); margin-bottom:14px; }
-  .proof-card .who{ font-size:13.5px; color: var(--brown-soft); font-weight:600; }
 
   /* ---------- Footer ---------- */
   footer{ background: var(--brown-deep); color: rgba(255,250,240,0.8); padding: 60px 0 30px; }
@@ -441,25 +432,6 @@
     padding-top: 22px; text-align:center; font-size:13px; color: rgba(255,250,240,0.55);
   }
 
-  /* ---------- Social proof toast ---------- */
-  .social-toast{
-    position: fixed; left: 20px; bottom: 20px; z-index: 190;
-    background: var(--ivory); border:1px solid var(--cream-2); border-radius: 14px;
-    box-shadow: 0 12px 30px rgba(44,27,18,0.25);
-    padding: 14px 18px; display:flex; align-items:center; gap:12px;
-    max-width: 320px;
-    transform: translateY(120%); opacity:0;
-    transition: transform .4s ease, opacity .4s ease;
-    pointer-events:none;
-  }
-  .social-toast.show{ transform: translateY(0); opacity:1; }
-  .social-toast .st-ic{
-    width:38px; height:38px; border-radius:50%; background: var(--cream-2); flex-shrink:0;
-    display:flex; align-items:center; justify-content:center; font-size:18px;
-  }
-  .social-toast .st-title{ font-size:13.5px; font-weight:600; color: var(--brown-deep); }
-  .social-toast .st-sub{ font-size:12px; color: var(--brown-soft); margin-top:2px; }
-  @media (max-width:560px){ .social-toast{ left:12px; right:12px; max-width:none; bottom:12px; } }
 
   .reveal{ opacity:0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.in{ opacity:1; transform:none; }
@@ -528,13 +500,12 @@
   </div>
 </section>
 
-<!-- ================= FLASH SALE (ตัวอย่าง — เชื่อมกับแท็บ promotions จริงภายหลัง) ================= -->
-<section class="flash-sale" id="flashSaleSection">
+<section class="flash-sale" id="flashSaleSection" style="display:none">
   <div class="container flash-sale-inner">
     <div class="flash-copy">
       <span class="eyebrow" style="color:var(--gold-light)">&#9889; โปรโมชั่นวันนี้</span>
-      <h2 id="flashTitle">ลดสูงสุด 15% เฉพาะสมาชิก LINE วันนี้เท่านั้น</h2>
-      <p id="flashDesc">สั่งซื้อผ่านแชต LINE วันนี้ รับส่วนลดทันทีทั้งสินค้าใหม่และสินค้ามือสอง ก่อนราคากลับปกติ</p>
+      <h2 id="flashTitle"></h2>
+      <p id="flashDesc"></p>
       <a href="#" id="flashLineBtn" class="btn btn-gold">รับส่วนลดทาง LINE</a>
     </div>
     <div class="countdown" id="countdown">
@@ -653,34 +624,6 @@
   </div>
 </section>
 
-<!-- ================= SOCIAL PROOF ================= -->
-<section>
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">ลูกค้าบอกต่อ</span>
-      <h2>ความประทับใจจากลูกค้า</h2>
-      <div class="divider-orn">❖ ❖ ❖</div>
-    </div>
-    <div class="proof-grid reveal">
-      <div class="proof-card">
-        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <p>&ldquo;สีผ้าตรงปกมาก เนื้อไหมนุ่มสวยกว่าที่คิด แพ็กมาดีไม่มีรอยยับเลยค่ะ&rdquo;</p>
-        <div class="who">— ลูกค้าประจำ, กรุงเทพฯ</div>
-      </div>
-      <div class="proof-card">
-        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <p>&ldquo;สั่งผ่านไลน์ง่ายมาก แม่ค้าใจดีให้คำแนะนำเรื่องไซซ์ตลอด ได้ชุดสวยทันงาน&rdquo;</p>
-        <div class="who">— ลูกค้าสินค้าใหม่มือ 1</div>
-      </div>
-      <div class="proof-card">
-        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <p>&ldquo;ได้ผ้าไหมมือสองลายหายากที่ตามหามานาน คุ้มค่ามากค่ะ&rdquo;</p>
-        <div class="who">— ลูกค้าไหมใหม่ไม่ใหม่</div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ================= FOOTER / CONTACT ================= -->
 <footer id="contact">
   <div class="container">
@@ -715,20 +658,12 @@
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; <span id="year"></span> บ้านผ้าคุณมารวย — สงวนลิขสิทธิ์ · เอกสารฉบับร่างสำหรับตรวจทาน
+      &copy; <span id="year"></span> บ้านผ้าคุณมารวย — สงวนลิขสิทธิ์
     </div>
   </div>
 </footer>
 
-<!-- Social proof toast (ตัวอย่าง — ภายหลังเชื่อมกับข้อมูลจริงจาก orders/products) -->
-<div class="social-toast" id="socialToast">
-  <div class="st-ic" id="stIcon">&#128230;</div>
-  <div>
-    <div class="st-title" id="stTitle"></div>
-    <div class="st-sub" id="stSub"></div>
-  </div>
-</div>
-
+<script src="catalog.js?v=20261214"></script>
 <script src="config.js"></script>
 <script>
   // ================= CONFIG (แก้ก่อนใช้งานจริง) =================
@@ -790,7 +725,8 @@
       code: p.code, name: p.name, cat: p.mainCat, type: p.type,
       price: Number(p.price).toLocaleString('th-TH'),
       unit: meta.unit + (p.mainCat === 'second' ? ' · ชิ้นเดียว' : ''),
-      icon: meta.icon, highlight: !!p.highlight, status: p.status,
+      icon: meta.icon, highlight: p.highlight, status: p.status,
+      image: productImage(p),
     };
   }
 
@@ -800,7 +736,14 @@
 
   function renderChips(){
     const wrap = document.getElementById('subFilters');
-    const openCats = CATEGORIES.slice().sort((a,b)=> a.order - b.order);
+    const visible = PRODUCTS.filter(p => currentCat === 'all' || p.mainCat === currentCat);
+    const types = new Set(visible.map(p => p.type).filter(Boolean));
+    const openCats = [];
+    for (const c of CATEGORIES.slice().sort((a,b) => a.order - b.order)) {
+      if (currentCat !== 'all' && c.mainCat && c.mainCat !== currentCat) continue;
+      if (types.delete(c.name)) openCats.push(c);
+    }
+    types.forEach(name => openCats.push({name}));
     const chipsHtml = openCats.map(c => `
       <div class="chip${c.highlight ? ' chip-premium' : ''}" data-type="${safeAttr(c.name)}">${c.highlight ? '&#9813; ' : ''}${escapeHtml(c.name)}</div>
     `).join('');
@@ -818,7 +761,6 @@
   function renderProducts(){
     grid.innerHTML = "";
     const filtered = PRODUCTS
-      .filter(p => p.status !== 'ขายแล้ว')
       .map(mapProductForCard)
       .filter(p=>{
         const catOk = currentCat === "all" || p.cat === currentCat;
@@ -849,8 +791,7 @@
           <span class="badge ${badgeClass}">${badgeText}</span>
           ${p.highlight ? `<span class="badge premium">&#9813; พรีเมี่ยม</span>` : ""}
           ${stockBadge ? `<span class="badge ${stockBadge.cls}">${stockBadge.text}</span>` : ""}
-          <div class="icon">${p.icon}</div>
-          <div class="ph-text">ภาพสินค้าจริงจะแสดงที่นี่<br>(รอเชื่อมคลังภาพ)</div>
+          ${p.image ? `<img src="${safeAttr(p.image)}" alt="${safeAttr(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover" referrerpolicy="no-referrer">` : `<div class="icon">${p.icon}</div>`}
         </div>
         <div class="card-body">
           <div class="code">รหัสสินค้า: ${escapeHtml(p.code)}</div>
@@ -864,12 +805,16 @@
             : `<a class="btn btn-outline btn-sm btn-block" href="${safeAttr(SHOP_LINE_LINK)}" target="_blank" rel="noopener">สอบถามสินค้าใกล้เคียง</a>`}
         </div>
       `;
+      const photo = card.querySelector('img');
+      if (photo) photo.onerror = () => photo.replaceWith(document.createTextNode(p.type));
       grid.appendChild(card);
     });
   }
 
   function filterCategory(cat){
     currentCat = cat;
+    currentType = 'all';
+    renderChips();
     document.querySelectorAll('.cat-tab').forEach(t=> t.classList.toggle('active', t.dataset.cat === cat));
     renderProducts();
     document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
@@ -884,9 +829,9 @@
     const slider = document.getElementById('heroSlider');
     const dotsWrap = document.getElementById('heroDots');
     const label = document.getElementById('heroSlideLabel');
+    const featured = PRODUCTS.slice(0, 4).map(mapProductForCard);
+    if (!featured.length) return;
     slider.innerHTML = ""; dotsWrap.innerHTML = "";
-    const featured = PRODUCTS.filter(p=>p.status!=='ขายแล้ว').map(mapProductForCard).slice(0, 4);
-    if(featured.length === 0) return;
 
     featured.forEach((p, i)=>{
       const slide = document.createElement('div');
@@ -934,8 +879,11 @@
   // ================= Flash Sale: ใช้โปรโมชั่นจริงจากแท็บ promotions (แบบวันเดียว start === end) =================
   function setupFlashSale(){
     const section = document.getElementById('flashSaleSection');
-    const flash = PROMOTIONS.find(p => p.start === p.end);
-    if(!flash){ if(section) section.style.display = 'none'; return; }
+    const today = shopDate(new Date());
+    const flash = PROMOTIONS.find(p => shopDate(p.start) === today && shopDate(p.end) === today
+      && (!p.status || p.status === 'เปิดใช้งาน'));
+    if (!flash) return;
+    section.style.display = '';
 
     document.getElementById('flashTitle').textContent = `${flash.name} — ลด ${flash.discount}`;
     document.getElementById('flashDesc').textContent = flash.condition || 'สั่งซื้อผ่านแชต LINE วันนี้ก่อนราคากลับปกติ';
@@ -944,11 +892,11 @@
     const elM = document.getElementById('cdM');
     const elS = document.getElementById('cdS');
     if(!elH) return;
-    const target = new Date();
-    target.setHours(23,59,59,0);
+    const target = new Date(today + 'T23:59:59.999+07:00');
 
     function tick(){
       const diff = Math.max(0, target - Date.now());
+      if (!diff) section.style.display = 'none';
       const h = Math.floor(diff / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
@@ -960,38 +908,12 @@
     setInterval(tick, 1000);
   }
 
-  // ================= Social Proof: ป๊อปอัปแจ้งเตือนแบบสุ่มจากสินค้าจริง =================
-  function socialProof(){
-    const toast = document.getElementById('socialToast');
-    const icon = document.getElementById('stIcon');
-    const title = document.getElementById('stTitle');
-    const sub = document.getElementById('stSub');
-    if(!toast || PRODUCTS.length === 0) return;
-
-    function randomMessage(){
-      const p = mapProductForCard(PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)]);
-      const minsAgo = Math.floor(Math.random() * 12) + 1;
-      const viewers = Math.floor(Math.random() * 7) + 2;
-      const templates = [
-        { ic: '&#128230;', title: `เพิ่งสั่งซื้อ &ldquo;${escapeHtml(p.name)}&rdquo;`, sub: `${minsAgo} นาทีที่แล้ว · รหัส ${p.code}` },
-        { ic: '&#128064;', title: `มีคนกำลังดูสินค้านี้อยู่ ${viewers} คน`, sub: p.name },
-        { ic: '&#10071;', title: escapeHtml(p.name), sub: p.cat === 'second' ? 'เหลือชิ้นเดียว รีบจองก่อนหมด' : 'ใกล้หมดสต็อกแล้ว' },
-      ];
-      return templates[Math.floor(Math.random() * templates.length)];
-    }
-
-    function showToast(){
-      const msg = randomMessage();
-      icon.innerHTML = msg.ic;
-      title.innerHTML = msg.title;
-      sub.textContent = msg.sub;
-      toast.classList.add('show');
-      setTimeout(()=> toast.classList.remove('show'), 4800);
-    }
-
-    setTimeout(showToast, 3500);
-    setInterval(showToast, 9000);
-  }
+  window.addEventListener('storage', event => {
+    if (event.key === 'maruay.catalogUpdated') location.reload();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
 
   // ================= โหลดข้อมูลจริงจาก Apps Script Web App แล้วค่อยเรนเดอร์ทุกส่วน =================
   (async function initStorefront(){
@@ -999,12 +921,13 @@
       if(typeof API_BASE_URL === 'undefined' || API_BASE_URL.indexOf('REPLACE_WITH') !== -1){
         throw new Error('ยังไม่ได้ตั้งค่า API_BASE_URL ใน config.js');
       }
-      const res = await fetch(API_BASE_URL, { method:'POST', body: JSON.stringify({ action:'storefront.get' }) });
-      const json = await res.json();
-      if(!json.ok) throw new Error(json.message || json.error);
-      PRODUCTS = json.data.products || [];
-      CATEGORIES = json.data.categories || [];
-      PROMOTIONS = json.data.promotions || [];
+      const data = await getStorefront();
+      PRODUCTS = data.products.sort((a, b) =>
+        Number(b.highlight) - Number(a.highlight) ||
+        String(b.updated || '').localeCompare(String(a.updated || ''))
+      );
+      CATEGORIES = data.categories;
+      PROMOTIONS = data.promotions;
     } catch(err){
       console.error('โหลดข้อมูลร้านค้าไม่สำเร็จ:', err);
       grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--brown-soft);">ไม่สามารถโหลดสินค้าได้ในขณะนี้ กรุณาทักแชต LINE เพื่อสอบถามสินค้าโดยตรง หรือลองรีเฟรชหน้าอีกครั้ง</p>`;
@@ -1016,7 +939,6 @@
     renderProducts();
     heroSlider();
     setupFlashSale();
-    socialProof();
   })();
 
   // Scroll reveal
