@@ -15,8 +15,7 @@
      — เหลือแค่ตั้งค่า API_BASE_URL ใน config.js ให้ถูกต้อง (ดูคู่มือติดตั้ง)
   2) ภาพสินค้าจริง — ตอนนี้ใช้กรอบภาพ placeholder แทนภาพถ่ายจริง
   3) วันที่สิ้นสุด Flash Sale ดึงจากแท็บ promotions จริงแล้ว (ดูฟังก์ชัน setupFlashSale())
-  ไฟล์นี้ใช้รูปภาพร่วมโฟลเดอร์เดียวกัน: logo หลัก.png, logo บ้านผ้าคุณมารวย.png,
-  logo ไหมใหม่ไม่ใหม่.png, promptpay_qr.png — ต้องอยู่โฟลเดอร์เดียวกับไฟล์นี้เสมอ
+  ไฟล์นี้ใช้รูปภาพร่วมโฟลเดอร์เดียวกัน: logo หลัก.png, logo บ้านผ้าคุณมารวย.png, promptpay_qr.png — ต้องอยู่โฟลเดอร์เดียวกับไฟล์นี้เสมอ
   ==========================================================================
 -->
 
@@ -397,23 +396,7 @@
   .pay-panel li{ padding: 6px 0; color: rgba(255,250,240,0.9); font-size:15px; }
   .pay-panel li b{ color: var(--gold-light); }
 
-  /* ---------- Category story blocks ---------- */
-  .story{
-    display:grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items:center;
-  }
-  @media (max-width:900px){ .story{ grid-template-columns:1fr; } }
-  .story-logo{
-    background: var(--ivory); border-radius: 24px; padding: 30px;
-    box-shadow: var(--shadow); display:flex; align-items:center; justify-content:center;
-  }
-  .story-logo img{ max-height: 260px; }
-  .story h2{ font-size: 28px; margin-bottom: 14px; }
-  .story p{ color: var(--brown-soft); margin-bottom: 20px; }
-  .tag-list{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
-  .tag-list li{ background: var(--cream-2); padding:7px 16px; border-radius:999px; font-size:13.5px; color:var(--brown); }
-
   .bg-alt{ background: var(--ivory); }
-
 
   /* ---------- Footer ---------- */
   footer{ background: var(--brown-deep); color: rgba(255,250,240,0.8); padding: 60px 0 30px; }
@@ -441,12 +424,6 @@
     user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;
   }
   .view-photo img,.photo-viewport img,.product-grid button img{pointer-events:none}
-  .view-photo::after,.photo-stage::after{
-    content:"บ้านผ้าคุณมารวย";position:absolute;top:50%;left:50%;
-    transform:translate(-50%,-50%) rotate(-24deg);white-space:nowrap;
-    font-size:clamp(12px,3vw,24px);font-weight:700;color:#fff9;
-    text-shadow:0 1px 4px #0009;pointer-events:none;user-select:none;
-  }
   .card-media .badge{z-index:1;pointer-events:none}
   .photo-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;
     width:min(1100px,96vw);height:min(850px,94dvh);max-width:none;max-height:none;
@@ -576,38 +553,6 @@
   </div>
 </section>
 
-<!-- ================= STORY: NEW ================= -->
-<section class="bg-alt" id="new">
-  <div class="container story reveal">
-    <div class="story-logo"><img src="logo บ้านผ้าคุณมารวย.png" alt="บ้านผ้าคุณมารวย สินค้าใหม่" /></div>
-    <div>
-      <span class="eyebrow">หมวด A · สินค้าใหม่ มือ 1</span>
-      <h2>คอลเลกชันใหม่ ตัดเย็บประณีต</h2>
-      <p>ผ้าไหมและชุดผ้าไทยตัดสำเร็จมือ 1 ทุกชิ้นใหม่จากร้าน คัดลายและสีสันตามฤดูกาล เหมาะสำหรับใส่ในโอกาสพิเศษหรือสะสม เนื้อผ้าคงสีจริง ไม่ผ่านการบีบอัดภาพจากโซเชียล</p>
-      <ul class="tag-list">
-        <li class="tag-premium">&#9813; ผ้าไหมพรีเมี่ยม</li><li>ผ้าไหม</li><li>เสื้อ</li><li>ผ้าถุง/กระโปรง</li><li>กางเกง</li><li>เดรส</li><li>ผ้าไหมกรอบรูปที่ระลึก</li><li>ผ้าพันคอ/คลุมไหล่</li>
-      </ul>
-      <a href="#catalog" class="btn btn-gold" onclick="filterCategory('new')">ดูสินค้าใหม่ทั้งหมด</a>
-    </div>
-  </div>
-</section>
-
-<!-- ================= STORY: SECONDHAND ================= -->
-<section id="secondhand">
-  <div class="container story reveal">
-    <div>
-      <span class="eyebrow">หมวด B · ไหมใหม่ไม่ใหม่ (สินค้ามือ 2)</span>
-      <h2>ชิ้นพิเศษ หายาก มีชิ้นเดียว</h2>
-      <p>สินค้ามือสองส่วนใหญ่เป็นชิ้นเดียว (unique) ใครจองก่อนได้ก่อน แสดงสถานะแบบเรียลไทม์ &mdash; &ldquo;ว่าง&rdquo; / &ldquo;มีคนจอง&rdquo; / &ldquo;ขายแล้ว&rdquo; เพื่อลดปัญหาแย่งกันซื้อ หากสนใจแนะนำให้ทักแชตทันทีเพื่อจองสิทธิ์</p>
-      <ul class="tag-list">
-        <li>ผ้าไหม</li><li>เสื้อ</li><li>ผ้าถุง/กระโปรง</li><li>กางเกง</li><li>เดรส</li><li>ผ้าไหมกรอบรูปที่ระลึก</li><li>ผ้าพันคอ/คลุมไหล่</li>
-      </ul>
-      <a href="#catalog" class="btn btn-gold" onclick="filterCategory('second')">ดูสินค้ามือสองทั้งหมด</a>
-    </div>
-    <div class="story-logo"><img src="logo ไหมใหม่ไม่ใหม่.png" alt="ไหมใหม่ไม่ใหม่ by คุณมารวย" /></div>
-  </div>
-</section>
-
 <!-- ================= HOW TO ORDER ================= -->
 <section class="bg-alt" id="howto">
   <div class="container">
@@ -661,7 +606,7 @@
     <div class="footer-grid">
       <div>
         <div class="f-brand"><img src="logo หลัก.png" alt="โลโก้" /><span>บ้านผ้าคุณมารวย</span></div>
-        <p>ผ้าไหมไทยแท้ และชุดผ้าไทยตัดสำเร็จ จำหน่ายสินค้าใหม่มือ 1 ผ่านเพจ &ldquo;บ้านผ้าคุณมารวย&rdquo; และสินค้ามือสองผ่านเพจ &ldquo;ไหมใหม่ไม่ใหม่ by คุณมารวย&rdquo;</p>
+        <p>ผ้าไหมไทยแท้ และชุดผ้าไทยตัดสำเร็จ เลือกชมสินค้าใหม่และสินค้ามือสองได้ที่บ้านผ้าคุณมารวย</p>
       </div>
       <div>
         <h4>หมวดสินค้า</h4>
@@ -683,7 +628,6 @@
         <h4>ติดตามเรา</h4>
         <ul>
           <li><a href="https://www.facebook.com/banphakhunmaruay" target="_blank" rel="noopener">เพจ Facebook: บ้านผ้าคุณมารวย</a></li>
-          <li><a href="https://www.facebook.com/maimaimaimaibykhunmaruay" target="_blank" rel="noopener">เพจ Facebook: ไหมใหม่ไม่ใหม่ by คุณมารวย</a></li>
           <li><a href="#" id="footLineBtn2">LINE Official Account (@banphakhunmaruay)</a></li>
         </ul>
       </div>
@@ -715,7 +659,7 @@
   <p class="photo-hint" id="photoHint" role="status">กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า</p>
 </dialog>
 
-<script src="catalog.js?v=20261214original"></script>
+<script src="catalog.js?v=one-shop"></script>
 <script src="photo-viewer.js?v=3"></script>
 <script src="config.js?v=20261214original"></script>
 <script>
@@ -886,17 +830,29 @@
     });
   }
 
-  function filterCategory(cat){
+  function filterCategory(cat, scroll = true){
     currentCat = cat;
     currentType = 'all';
     renderChips();
     document.querySelectorAll('.cat-tab').forEach(t=> t.classList.toggle('active', t.dataset.cat === cat));
     renderProducts();
-    document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
+    if (scroll) document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
   }
 
   document.querySelectorAll('.cat-tab').forEach(tab=>{
     tab.addEventListener('click', ()=> filterCategory(tab.dataset.cat));
+  });
+
+  const linkedCategories = { '#new': 'new', '#secondhand': 'second' };
+  function applyCategoryLink() {
+    const cat = linkedCategories[location.hash];
+    if (cat) filterCategory(cat);
+  }
+  window.addEventListener('hashchange', applyCategoryLink);
+  document.querySelectorAll('a[href="#new"], a[href="#secondhand"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (location.hash === link.hash) applyCategoryLink();
+    });
   });
 
   // ================= Hero: สไลด์สินค้าแนะนำอัตโนมัติ =================
@@ -1011,8 +967,8 @@
       return;
     }
 
-    renderChips();
-    renderProducts();
+    const category = linkedCategories[location.hash];
+    filterCategory(category || currentCat, Boolean(category));
     heroSlider();
     setupFlashSale();
   })();

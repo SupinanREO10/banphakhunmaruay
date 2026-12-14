@@ -145,9 +145,9 @@
   </div>
 </div>
 
-<script src="../catalog.js?v=20261214"></script>
-<script src="assets/admin-data.js?v=20261214"></script>
-<script src="assets/admin.js?v=mobile1"></script>
+<script src="../catalog.js?v=one-shop"></script>
+<script src="assets/admin-data.js?v=one-shop"></script>
+<script src="assets/admin.js?v=one-shop"></script>
 <script src="../config.js"></script>
 <script src="assets/api.js?v=20261214"></script>
 <script>
@@ -242,7 +242,7 @@
   // ---------------- สัดส่วนยอดขายตามช่องทาง (ประมาณจาก reach ของ content log) ----------------
   function renderChannelSplit(){
     const lineReach = ADMIN_CONTENT_LOG.filter(c => c.channel === 'line').reduce((s,c)=> s + c.reach, 0);
-    const fbReach = ADMIN_CONTENT_LOG.filter(c => c.channel === 'fb1' || c.channel === 'fb2').reduce((s,c)=> s + c.reach, 0);
+    const fbReach = ADMIN_CONTENT_LOG.filter(c => c.channel === 'fb1').reduce((s,c)=> s + c.reach, 0);
     const webReach = ADMIN_CONTENT_LOG.filter(c => c.channel === 'web').reduce((s,c)=> s + c.reach, 0);
     const total = lineReach + fbReach + webReach;
     if (!total) {
@@ -284,7 +284,7 @@
 
   // ---------------- สถิติคอนเทนต์ต่อช่องทาง ----------------
   function renderChannelStats(){
-    const channels = ['line','fb1','fb2','web'];
+    const channels = ['line','fb1','web'];
     const body = document.getElementById('channelStatsBody');
     body.innerHTML = channels.map(ch => {
       const rows = ADMIN_CONTENT_LOG.filter(c => c.channel === ch);

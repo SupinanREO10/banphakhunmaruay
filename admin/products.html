@@ -181,7 +181,6 @@
             <label class="checkbox-row"><input type="checkbox" value="web" checked /> &#127760; เว็บแคตตาล็อก</label>
             <label class="checkbox-row"><input type="checkbox" value="line" /> &#128172; LINE OA</label>
             <label class="checkbox-row"><input type="checkbox" value="fb1" /> &#128240; เพจบ้านผ้าคุณมารวย</label>
-            <label class="checkbox-row"><input type="checkbox" value="fb2" /> &#128240; เพจไหมใหม่ไม่ใหม่</label>
           </div>
           <div class="hint">เลือกเว็บแคตตาล็อกเพื่อแสดงบนหน้าร้าน ส่วน LINE และ Facebook เก็บเป็นข้อมูลช่องทางเท่านั้น</div>
         </div>
@@ -194,9 +193,9 @@
   </div>
 </div>
 
-<script src="../catalog.js?v=20261214original"></script>
-<script src="assets/admin-data.js?v=20261214"></script>
-<script src="assets/admin.js?v=mobile1"></script>
+<script src="../catalog.js?v=one-shop"></script>
+<script src="assets/admin-data.js?v=one-shop"></script>
+<script src="assets/admin.js?v=one-shop"></script>
 <script src="../config.js?v=20261214original"></script>
 <script src="assets/api.js?v=20261214"></script>
 <script>
@@ -242,6 +241,12 @@
   }
 
   const photoStorageConfigured = Boolean(typeof PHOTO_STORAGE_URL !== 'undefined' && PHOTO_STORAGE_URL);
+  if (!photoStorageConfigured) {
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = 'การแนบไฟล์ตอนนี้เก็บเป็นภาพย่อ หากต้องการซูมชัด ให้ใส่ลิงก์ไฟล์ต้นฉบับในช่องรูปความละเอียดสูง';
+    fileInput.insertAdjacentElement('beforebegin', hint);
+  }
 
   function readPhoto(file) {
     return new Promise((resolve, reject) => {

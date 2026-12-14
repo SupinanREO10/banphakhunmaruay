@@ -133,7 +133,6 @@
             <label class="checkbox-row"><input type="checkbox" value="เว็บ" checked /> &#127760; เว็บแคตตาล็อก</label>
             <label class="checkbox-row"><input type="checkbox" value="LINE" checked /> &#128172; LINE OA</label>
             <label class="checkbox-row"><input type="checkbox" value="เพจบ้านผ้าคุณมารวย" /> &#128240; เพจบ้านผ้าคุณมารวย</label>
-            <label class="checkbox-row"><input type="checkbox" value="เพจไหมใหม่ไม่ใหม่" /> &#128240; เพจไหมใหม่ไม่ใหม่</label>
           </div>
         </div>
 
@@ -152,9 +151,9 @@
   </div>
 </div>
 
-<script src="../catalog.js?v=20261214"></script>
-<script src="assets/admin-data.js?v=20261214"></script>
-<script src="assets/admin.js?v=mobile1"></script>
+<script src="../catalog.js?v=one-shop"></script>
+<script src="assets/admin-data.js?v=one-shop"></script>
+<script src="assets/admin.js?v=one-shop"></script>
 <script src="../config.js"></script>
 <script src="assets/api.js?v=20261214"></script>
 <script>
@@ -251,7 +250,7 @@
     document.getElementById('pCondition').value = p.condition;
     document.getElementById('pStart').value = p.start;
     document.getElementById('pEnd').value = p.end;
-    const channels = p.channel.split(' + ');
+    const channels = String(p.channel || '').split(' + ');
     document.querySelectorAll('#pChannels input').forEach(cb => cb.checked = channels.some(c => c.includes(cb.value) || cb.value.includes(c)));
     document.getElementById('pActive').checked = p.status !== 'ปิดใช้งาน';
     openModal('promoModal');

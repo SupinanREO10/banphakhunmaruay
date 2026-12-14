@@ -148,7 +148,6 @@ function badgeHtml(text, cls){
 const CHANNEL_ICON = {
   line: { label:"LINE OA", icon:"&#128172;" },
   fb1:  { label:"เพจบ้านผ้าคุณมารวย", icon:"&#128240;" },
-  fb2:  { label:"เพจไหมใหม่ไม่ใหม่", icon:"&#128240;" },
   web:  { label:"เว็บแคตตาล็อก", icon:"&#127760;" },
 };
 

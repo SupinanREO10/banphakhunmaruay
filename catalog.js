@@ -14,7 +14,8 @@ function parseCell(value) {
 function channelList(value) {
   const parsed = parseCell(value);
   const items = Array.isArray(parsed) ? parsed : String(parsed ?? '').split(/[,;|]+/);
-  return items.map(item => String(item).trim()).filter(Boolean);
+  return [...new Set(items.map(item => String(item).trim()).filter(Boolean)
+    .map(channel => channel === 'fb2' ? 'fb1' : channel))];
 }
 
 function catalogProducts(rows) {

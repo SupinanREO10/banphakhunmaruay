@@ -50,9 +50,15 @@ function cleanAdminData(data) {
   return {
     products, orders,
     operatingCosts: data.operatingCosts || [],
-    contentLog: data.contentLog || [],
+    contentLog: (data.contentLog || []).map(entry => ({
+      ...entry, channel: entry.channel === 'fb2' ? 'fb1' : entry.channel
+    })),
     notificationLog: data.notificationLog || [],
-    promotions: data.promotions || [],
+    promotions: (data.promotions || []).map(promotion => ({
+      ...promotion,
+      channel: [...new Set(String(promotion.channel || '').split(' + ')
+        .map(channel => channel === 'เพจไหมใหม่ไม่ใหม่' ? 'เพจบ้านผ้าคุณมารวย' : channel))].join(' + ')
+    })),
     categories: data.categories || [],
     ...buildSales(orders, products)
   };
