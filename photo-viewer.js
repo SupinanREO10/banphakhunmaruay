@@ -34,7 +34,7 @@ function showProductPhoto(index) {
   photoIndex = Math.max(0, Math.min(images.length - 1, index));
   photoFull.alt = viewingProduct.name + ' รูปที่ ' + (photoIndex + 1);
   photoHint.textContent = 'กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า';
-  photoFull.src = images[photoIndex];
+  photoFull.src = viewingProduct.detailImages?.[photoIndex] || images[photoIndex];
   photoCount.textContent = (photoIndex + 1) + ' / ' + images.length;
   photoPrevious.disabled = photoIndex === 0;
   photoNext.disabled = photoIndex === images.length - 1;
@@ -62,7 +62,16 @@ photoZoomOut.addEventListener('click', () => setPhotoZoom(zoom - 0.5));
 photoZoomIn.addEventListener('click', () => setPhotoZoom(zoom + 0.5));
 photoReset.addEventListener('click', () => setPhotoZoom(1));
 photoViewport.addEventListener('dblclick', () => setPhotoZoom(zoom === 1 ? 2 : 1));
-photoFull.addEventListener('error', () => { photoHint.textContent = 'โหลดรูปนี้ไม่ได้'; });
+photoFull.addEventListener('error', () => {
+  if (!photoDialog.open) return;
+  const fallback = viewingProduct.images[photoIndex];
+  if (fallback && photoFull.getAttribute('src') !== fallback) {
+    photoFull.src = fallback;
+    photoHint.textContent = 'เปิดรูปความละเอียดสูงไม่ได้ กำลังแสดงรูปที่บันทึกไว้';
+    return;
+  }
+  photoHint.textContent = 'โหลดรูปนี้ไม่ได้';
+});
 window.addEventListener('resize', () => {
   if (photoDialog.open) setPhotoZoom(zoom);
 });

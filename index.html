@@ -715,8 +715,8 @@
   <p class="photo-hint" id="photoHint" role="status">กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า</p>
 </dialog>
 
-<script src="catalog.js?v=20261214photos"></script>
-<script src="photo-viewer.js?v=1"></script>
+<script src="catalog.js?v=20261214detail"></script>
+<script src="photo-viewer.js?v=2"></script>
 <script src="config.js"></script>
 <script>
   // ================= CONFIG (แก้ก่อนใช้งานจริง) =================
@@ -779,7 +779,7 @@
       price: Number(p.price).toLocaleString('th-TH'),
       unit: meta.unit + (p.mainCat === 'second' ? ' · ชิ้นเดียว' : ''),
       icon: meta.icon, highlight: p.highlight, status: p.status,
-      images: productImages(p),
+      images: productGallery(p), detailImages: productDetailImages(p),
     };
   }
 

@@ -162,6 +162,9 @@
           <label for="fImageUrl">หรือใส่ลิงก์รูปปก</label>
           <input type="url" id="fImageUrl" placeholder="https://…" />
           <div class="hint">ใช้ลิงก์ HTTPS ที่เปิดดูรูปได้โดยตรง ลูกค้าจะเห็นรูปเมื่อระบบส่งลิงก์มาที่หน้าร้าน</div>
+          <label for="fDetailLinks">ลิงก์รูปความละเอียดสูงสำหรับซูม</label>
+          <textarea id="fDetailLinks" rows="3" placeholder="https://…"></textarea>
+          <div class="hint">ใส่ลิงก์ HTTPS ที่เปิดไฟล์ภาพได้โดยตรง หนึ่งลิงก์ต่อบรรทัด สูงสุด 4 รูป ตามลำดับภาพสินค้า</div>
         </div>
 
         <div class="form-field full">
@@ -191,7 +194,7 @@
   </div>
 </div>
 
-<script src="../catalog.js?v=20261214photos"></script>
+<script src="../catalog.js?v=20261214detail"></script>
 <script src="assets/admin-data.js?v=20261214"></script>
 <script src="assets/admin.js"></script>
 <script src="../config.js"></script>
@@ -231,6 +234,7 @@
     uploadVersion++;
     photos = Array.isArray(spec.photos) ? spec.photos.slice() : [];
     linkInput.value = spec.imageUrl || '';
+    document.getElementById('fDetailLinks').value = productDetailImages({spec}).join('\n');
     fileInput.value = '';
     photoStatus.textContent = '';
     publishButton.disabled = false;
@@ -377,7 +381,7 @@
     return `
       <tr>
         <td class="cell-strong">${escapeHtml(p.code)}${p.highlight ? ' <span class="badge badge-gold">&#9813;</span>' : ''}</td>
-        <td>${productImages(p).length ? `<img src="${safeAttr(productImages(p)[0])}" alt="รูปสินค้า" loading="lazy" referrerpolicy="no-referrer" style="width:64px;height:76px;object-fit:contain;display:block">` : '<span class="cell-muted">ยังไม่มีรูป</span><br>'}${escapeHtml(p.name)}</td>
+        <td>${productGallery(p).length ? `<img src="${safeAttr(productGallery(p)[0])}" alt="รูปสินค้า" loading="lazy" referrerpolicy="no-referrer" style="width:64px;height:76px;object-fit:contain;display:block">` : '<span class="cell-muted">ยังไม่มีรูป</span><br>'}${escapeHtml(p.name)}</td>
         <td>${p.mainCat === 'new' ? 'สินค้าใหม่ มือ 1' : 'สินค้ามือสอง'}<div class="cell-muted">${escapeHtml(p.type)}</div></td>
         <td>${specSummaryHtml(p.spec)}</td>
         <td>${formatBaht(p.price)}<div class="cell-muted">ทุน ${formatBaht(p.cost || 0)}</div></td>
@@ -489,7 +493,7 @@
 
   async function checkPublished(product, channels, status, expectedImages) {
     const prefix = 'บันทึก ' + product.code + ' แล้ว ';
-    if (JSON.stringify(productImages(product)) !== JSON.stringify(expectedImages)) {
+    if (JSON.stringify([...productImages(product), ...productDetailImages(product)]) !== JSON.stringify(expectedImages)) {
       return prefix + 'แต่รูปที่อ่านกลับจากชีตไม่ตรงกับที่เลือก กรุณาตรวจการบันทึก spec ใน Apps Script';
     }
     if (status === 'ขายแล้ว') return prefix + 'สินค้าที่ขายแล้วจะซ่อนจากหน้าร้าน';
@@ -501,7 +505,7 @@
       if (item.name !== product.name || item.price !== product.price || item.status !== product.status) {
         return prefix + 'แต่หน้าร้านยังแสดงข้อมูลเดิม กรุณาโหลดหน้าร้านใหม่';
       }
-      if (JSON.stringify(productImages(item)) !== JSON.stringify(expectedImages)) {
+      if (JSON.stringify([...productImages(item), ...productDetailImages(item)]) !== JSON.stringify(expectedImages)) {
         return prefix + 'รูปอยู่ในหลังบ้านแล้ว แต่หน้าร้านได้รับรูปไม่ครบ กรุณาตรวจ storefront.get ใน Apps Script';
       }
       if (!expectedImages.length) return prefix + 'หน้าร้านได้รับสินค้าแล้ว ยังไม่มีรูป';
@@ -543,11 +547,18 @@
     if (imageUrl) spec.imageUrl = imageUrl;
     delete spec.photos;
     if (photos.length) spec.photos = photos.slice();
+    const detail = document.getElementById('fDetailLinks').value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (detail.length > 4 || detail.some(link => !/^https:\/\/[^\s]+$/i.test(link))) {
+      alert('กรุณาใส่ลิงก์รูปความละเอียดสูงแบบ HTTPS สูงสุด 4 ลิงก์ แยกบรรทัด');
+      return;
+    }
+    delete spec.detailImageUrls;
+    if (detail.length) spec.detailImageUrls = detail;
     if (JSON.stringify(spec).length > 49000) {
       alert('ข้อมูลรูปและรายละเอียดใหญ่เกินไป กรุณาลดจำนวนรูป');
       return;
     }
-    const expectedImages = productImages({ spec });
+    const expectedImages = [...productImages({ spec }), ...detail];
 
     const btn = document.getElementById('btnPublishProduct');
     savingProduct = true;
@@ -558,8 +569,8 @@
     const previousCodes = new Set(ADMIN_PRODUCTS.map(p => p.code));
     let accepted = false;
     try {
-      if (imageUrl && !await canDisplayImages([imageUrl])) {
-        alert('ไม่สามารถเปิดลิงก์รูปปกได้ กรุณาตรวจลิงก์หรือเลือกไฟล์จากเครื่อง');
+      if ((imageUrl || detail.length) && !await canDisplayImages([imageUrl, ...detail].filter(Boolean))) {
+        alert('ไม่สามารถเปิดลิงก์รูปได้ กรุณาตรวจลิงก์หรือเลือกไฟล์จากเครื่อง');
         return;
       }
       const result = await apiCall(editing ? 'product.update' : 'product.create', payload);

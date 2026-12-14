@@ -61,3 +61,13 @@ function productImages(product) {
   return [...new Set(sources.filter(src => typeof src === 'string' &&
     (/^https:\/\//i.test(src) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/i.test(src))))];
 }
+
+function productDetailImages(product) {
+  const links = product.spec?.detailImageUrls;
+  return Array.isArray(links) ? links.filter(url => typeof url === 'string' && /^https:\/\/[^\s]+$/i.test(url)) : [];
+}
+
+function productGallery(product) {
+  const previews = productImages(product);
+  return [...previews, ...productDetailImages(product).slice(previews.length)];
+}
