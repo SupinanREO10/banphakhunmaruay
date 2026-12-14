@@ -13,7 +13,7 @@ function renderSidebar(activeKey){
   if(!mount) return;
 
   const navHtml = NAV_ITEMS.map(item => `
-    <a class="nav-item${item.key === activeKey ? ' active' : ''}" href="${item.href}">
+    <a class="nav-item${item.key === activeKey ? ' active' : ''}" href="${item.href}"${item.key === activeKey ? ' aria-current="page"' : ''}>
       <span class="ic">${item.icon}</span><span>${item.label}</span>
     </a>
   `).join('');
@@ -28,7 +28,7 @@ function renderSidebar(activeKey){
           <div class="sub">ระบบหลังบ้าน</div>
         </div>
       </div>
-      <nav>
+      <nav aria-label="เมนูหลังบ้าน">
         <div class="nav-section-label">เมนูหลัก</div>
         ${navHtml}
       </nav>
@@ -42,10 +42,22 @@ function renderSidebar(activeKey){
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
   const toggleBtn = document.getElementById('menuToggleBtn');
-  function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); }
-  function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
-  if(toggleBtn) toggleBtn.addEventListener('click', openSidebar);
-  if(overlay) overlay.addEventListener('click', closeSidebar);
+  function toggleSidebar(open) {
+    sidebar.classList.toggle('open', open);
+    overlay.classList.toggle('show', open);
+    toggleBtn?.setAttribute('aria-expanded', String(open));
+    if (open) sidebar.querySelector('.nav-item.active')?.focus();
+    else toggleBtn?.focus();
+  }
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-controls', 'sidebar');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.addEventListener('click', () => toggleSidebar(!sidebar.classList.contains('open')));
+  }
+  overlay.addEventListener('click', () => toggleSidebar(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sidebar.classList.contains('open')) toggleSidebar(false);
+  });
 
   const logoutLink = document.getElementById('sidebarLogout');
   if(logoutLink){

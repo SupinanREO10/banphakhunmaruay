@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="assets/admin.css?v=mobile1">
 </head>
 <body>
 <div class="app">
@@ -60,8 +60,8 @@
           </select>
         </div>
 
-        <div class="table-wrap">
-          <table class="data-table" style="min-width:1080px;">
+        <div class="table-wrap product-table-wrap">
+          <table class="data-table product-table" style="min-width:1080px;">
             <thead>
               <tr>
                 <th>รหัสสินค้า</th>
@@ -196,7 +196,7 @@
 
 <script src="../catalog.js?v=20261214original"></script>
 <script src="assets/admin-data.js?v=20261214"></script>
-<script src="assets/admin.js"></script>
+<script src="assets/admin.js?v=mobile1"></script>
 <script src="../config.js?v=20261214original"></script>
 <script src="assets/api.js?v=20261214"></script>
 <script>
@@ -415,17 +415,17 @@
       <tr>
         <td class="cell-strong">${escapeHtml(p.code)}${p.highlight ? ' <span class="badge badge-gold">&#9813;</span>' : ''}</td>
         <td>${productGallery(p).length ? `<img src="${safeAttr(productGallery(p)[0])}" alt="รูปสินค้า" loading="lazy" referrerpolicy="no-referrer" style="width:64px;height:76px;object-fit:contain;display:block">` : '<span class="cell-muted">ยังไม่มีรูป</span><br>'}${escapeHtml(p.name)}</td>
-        <td>${p.mainCat === 'new' ? 'สินค้าใหม่ มือ 1' : 'สินค้ามือสอง'}<div class="cell-muted">${escapeHtml(p.type)}</div></td>
-        <td>${specSummaryHtml(p.spec)}</td>
-        <td>${formatBaht(p.price)}<div class="cell-muted">ทุน ${formatBaht(p.cost || 0)}</div></td>
-        <td>${marginBadge(p.price, p.cost)}</td>
-        <td>${p.stock} ชิ้น</td>
-        <td>${badgeHtml(p.status, PRODUCT_STATUS_BADGE[p.status] || 'badge-gray')}</td>
-        <td>${channels || '<span class="cell-muted">-</span>'}</td>
+        <td data-label="หมวดหมู่">${p.mainCat === 'new' ? 'สินค้าใหม่ มือ 1' : 'สินค้ามือสอง'}<div class="cell-muted">${escapeHtml(p.type)}</div></td>
+        <td data-label="สเปก">${specSummaryHtml(p.spec)}</td>
+        <td data-label="ราคาขาย">${formatBaht(p.price)}<div class="cell-muted">ทุน ${formatBaht(p.cost || 0)}</div></td>
+        <td data-label="กำไรต่อชิ้น">${marginBadge(p.price, p.cost)}</td>
+        <td data-label="สต็อก">${p.stock} ชิ้น</td>
+        <td data-label="สถานะ">${badgeHtml(p.status, PRODUCT_STATUS_BADGE[p.status] || 'badge-gray')}</td>
+        <td data-label="เผยแพร่ที่">${channels || '<span class="cell-muted">-</span>'}</td>
         <td>
           <div class="row-actions">
-            <button class="btn btn-outline btn-sm btn-icon" title="แก้ไข" onclick="editProduct(${idx})">&#9999;&#65039;</button>
-            <button class="btn btn-danger-outline btn-sm btn-icon" title="ลบ" onclick="deleteProduct(${idx})">&#128465;&#65039;</button>
+            <button class="btn btn-outline btn-sm btn-icon" title="แก้ไข" aria-label="แก้ไขสินค้า" onclick="editProduct(${idx})">&#9999;&#65039;<span class="product-action-label">แก้ไข</span></button>
+            <button class="btn btn-danger-outline btn-sm btn-icon" title="ลบ" aria-label="ลบสินค้า" onclick="deleteProduct(${idx})">&#128465;&#65039;<span class="product-action-label">ลบ</span></button>
           </div>
         </td>
       </tr>`;
