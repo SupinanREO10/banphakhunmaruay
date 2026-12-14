@@ -68,9 +68,26 @@ function productDetailImages(product) {
   return Array.isArray(links) ? links.filter(url => typeof url === 'string' && /^https:\/\/[^\s]+$/i.test(url)) : [];
 }
 
-function productGallery(product) {
+function orderedProductPhotos(product) {
   const previews = productImages(product);
-  return [...previews, ...productDetailImages(product).slice(previews.length)];
+  const details = productDetailImages(product);
+  const photos = Array.from({ length: Math.max(previews.length, details.length) }, (_, index) => ({
+    index, preview: previews[index] || details[index], detail: details[index] || ''
+  }));
+  const stored = product.spec?.photoOrder;
+  const order = Array.isArray(stored) ? stored : [];
+  const byIndex = new Map(photos.map(photo => [photo.index, photo]));
+  const ordered = [];
+  for (const index of order) {
+    if (!byIndex.has(index)) continue;
+    ordered.push(byIndex.get(index));
+    byIndex.delete(index);
+  }
+  return ordered.concat([...byIndex.values()]);
+}
+
+function productGallery(product) {
+  return orderedProductPhotos(product).map(photo => photo.preview);
 }
 
 async function resolveProductImage(url) {

@@ -659,7 +659,7 @@
   <p class="photo-hint" id="photoHint" role="status">กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า</p>
 </dialog>
 
-<script src="catalog.js?v=one-shop"></script>
+<script src="catalog.js?v=photo-order1"></script>
 <script src="photo-viewer.js?v=3"></script>
 <script src="config.js?v=20261214drive"></script>
 <script>
@@ -718,12 +718,13 @@
 
   function mapProductForCard(p){
     const meta = TYPE_META[p.type] || { icon:"&#129525;", unit:"ต่อชิ้น" };
+    const gallery = orderedProductPhotos(p);
     return {
       code: p.code, name: p.name, cat: p.mainCat, type: p.type,
       price: Number(p.price).toLocaleString('th-TH'),
       unit: meta.unit + (p.mainCat === 'second' ? ' · ชิ้นเดียว' : ''),
       icon: meta.icon, highlight: p.highlight, status: p.status,
-      images: productGallery(p), detailImages: productDetailImages(p),
+      images: gallery.map(photo => photo.preview), detailImages: gallery.map(photo => photo.detail),
     };
   }
 

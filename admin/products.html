@@ -164,6 +164,7 @@
             <button type="button" class="btn btn-outline btn-sm" id="retryPhotos" disabled>ส่งรูปที่เลือกอีกครั้ง</button>
           </div>
           <div class="hint">เลือก JPEG, PNG หรือ WebP ได้ 1–4 รูป ระบบจะใช้ชุดใหม่แทนรูปเดิมเมื่อบันทึก</div>
+          <div class="hint">เลื่อนรูปเพื่อจัดลำดับ รูปแรกจะแสดงเป็นรูปปก</div>
           <div id="photoPreview" style="display:flex;gap:8px;flex-wrap:wrap"></div>
           <div id="photoStatus" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere">ยังไม่ได้เลือกไฟล์รูป</div>
           <div class="row-actions">
@@ -208,7 +209,7 @@
   </div>
 </div>
 
-<script src="../catalog.js?v=one-shop"></script>
+<script src="../catalog.js?v=photo-order1"></script>
 <script src="assets/admin-data.js?v=one-shop"></script>
 <script src="assets/admin.js?v=one-shop"></script>
 <script src="../config.js?v=20261214drive"></script>
@@ -230,6 +231,7 @@
   const retryPhotos = document.getElementById('retryPhotos');
   const publishButton = document.getElementById('btnPublishProduct');
   let photos = [];
+  let photoOrder = [];
   let uploadVersion = 0;
   let pendingFiles = [];
   let lastFileSelection = '';
@@ -246,17 +248,52 @@
   }
   let savingProduct = false;
 
-  function showPreview() {
+  function detailLinksFromForm() {
+    return document.getElementById('fDetailLinks').value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  }
+
+  function showPreview(focusIndex, direction) {
     preview.innerHTML = '';
-    const urls = productImages({ spec: { photos, imageUrl: linkInput.value.trim() } });
-    urls.forEach((url, index) => {
+    const gallery = orderedProductPhotos({spec: {
+      photos, imageUrl: linkInput.value.trim(), detailImageUrls: detailLinksFromForm(), photoOrder
+    }});
+    photoOrder = gallery.map(photo => photo.index);
+    gallery.forEach((photo, index) => {
+      const tile = document.createElement('div');
+      tile.style.cssText = 'width:116px;padding:6px;border:1px solid var(--border);border-radius:8px';
+      const caption = document.createElement('div');
+      caption.textContent = index === 0 ? '1 · รูปปก' : 'รูปที่ ' + (index + 1);
+      tile.appendChild(caption);
       const img = document.createElement('img');
-      img.src = url;
+      img.src = photo.preview;
       img.referrerPolicy = 'no-referrer';
       img.alt = 'รูปสินค้า ' + (index + 1);
-      img.style.cssText = 'width:90px;height:110px;object-fit:contain;border-radius:8px';
-      img.onerror = () => { photoStatus.textContent = 'เปิดรูปไม่ได้ กรุณาตรวจไฟล์หรือลิงก์รูป'; };
-      preview.appendChild(img);
+      img.style.cssText = 'width:100%;height:110px;object-fit:contain;border-radius:8px';
+      if (photo.preview.startsWith('https://')) {
+        resolveProductImage(photo.preview).then(src => { img.src = src; }).catch(() => {});
+      }
+      tile.appendChild(img);
+      const controls = document.createElement('div');
+      controls.className = 'row-actions';
+      for (const step of [-1, 1]) {
+        const button = document.createElement('button');
+        const target = index + step;
+        button.type = 'button';
+        button.className = 'btn btn-outline btn-sm btn-icon';
+        button.setAttribute('aria-label', (step < 0 ? 'เลื่อนขึ้น ' : 'เลื่อนลง ') + caption.textContent);
+        button.textContent = step < 0 ? '↑' : '↓';
+        button.disabled = target < 0 || target >= gallery.length;
+        button.addEventListener('click', () => {
+          [photoOrder[index], photoOrder[target]] = [photoOrder[target], photoOrder[index]];
+          showPreview(target, step);
+        });
+        controls.appendChild(button);
+        if (index === focusIndex && (step === direction ? !button.disabled : gallery.length > 1 && (index === 0 || index === gallery.length - 1) && !button.disabled)) {
+          requestAnimationFrame(() => button.focus({preventScroll: true}));
+        }
+      }
+      tile.appendChild(controls);
+      preview.appendChild(tile);
     });
   }
 
@@ -264,6 +301,7 @@
     if (savingProduct) return;
     uploadVersion++;
     photos = Array.isArray(spec.photos) ? spec.photos.slice() : [];
+    photoOrder = Array.isArray(spec.photoOrder) ? spec.photoOrder.slice() : [];
     linkInput.value = spec.imageUrl || '';
     document.getElementById('fDetailLinks').value = productDetailImages({spec}).join('\n');
     fileInput.value = '';
@@ -392,6 +430,7 @@
       }
       document.getElementById('fDetailLinks').value = originals.join('\n');
       photos = next;
+      photoOrder = [];
       linkInput.value = '';
       showPreview();
       const done = (photoStorageConfigured ? 'พร้อมบันทึกภาพความละเอียดสูง ' : 'พร้อมบันทึกภาพย่อ ') + photos.length + ' รูป';
@@ -429,7 +468,8 @@
   });
   retryPhotos.addEventListener('click', () => sendSelectedPhotos(pendingFiles));
 
-  linkInput.addEventListener('change', showPreview);
+  linkInput.addEventListener('change', () => showPreview());
+  document.getElementById('fDetailLinks').addEventListener('change', () => showPreview());
   document.getElementById('clearPhotos').addEventListener('click', () => resetPhotos());
   document.getElementById('restorePhotos').addEventListener('click', () => {
     resetPhotos(ADMIN_PRODUCTS[currentEditIndex]?.spec);
@@ -625,9 +665,13 @@
     catch { /* A private browser may block cross-tab updates. */ }
   }
 
-  async function checkPublished(product, channels, status, expectedImages) {
+  function photoOrderKey(product) {
+    return JSON.stringify(orderedProductPhotos(product).map(photo => [photo.preview, photo.detail]));
+  }
+
+  async function checkPublished(product, channels, status, expectedImages, expectedOrder) {
     const prefix = 'บันทึก ' + product.code + ' แล้ว ';
-    if (JSON.stringify([...productImages(product), ...productDetailImages(product)]) !== JSON.stringify(expectedImages)) {
+    if (photoOrderKey(product) !== expectedOrder) {
       return prefix + 'แต่รูปที่อ่านกลับจากชีตไม่ตรงกับที่เลือก กรุณาตรวจการบันทึก spec ใน Apps Script';
     }
     if (status === 'ขายแล้ว') return prefix + 'สินค้าที่ขายแล้วจะซ่อนจากหน้าร้าน';
@@ -639,7 +683,7 @@
       if (item.name !== product.name || item.price !== product.price || item.status !== product.status) {
         return prefix + 'แต่หน้าร้านยังแสดงข้อมูลเดิม กรุณาโหลดหน้าร้านใหม่';
       }
-      if (JSON.stringify([...productImages(item), ...productDetailImages(item)]) !== JSON.stringify(expectedImages)) {
+      if (photoOrderKey(item) !== expectedOrder) {
         return prefix + 'รูปอยู่ในหลังบ้านแล้ว แต่หน้าร้านได้รับรูปไม่ครบ กรุณาตรวจ storefront.get ใน Apps Script';
       }
       if (!expectedImages.length) return prefix + 'หน้าร้านได้รับสินค้าแล้ว ยังไม่มีรูป';
@@ -681,13 +725,18 @@
     if (imageUrl) spec.imageUrl = imageUrl;
     delete spec.photos;
     if (photos.length) spec.photos = photos.slice();
-    const detail = document.getElementById('fDetailLinks').value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const detail = detailLinksFromForm();
     if (detail.length > 4 || detail.some(link => !/^https:\/\/[^\s]+$/i.test(link))) {
       alert('กรุณาใส่ลิงก์รูปความละเอียดสูงแบบ HTTPS สูงสุด 4 ลิงก์ แยกบรรทัด');
       return;
     }
     delete spec.detailImageUrls;
     if (detail.length) spec.detailImageUrls = detail;
+    const ordered = orderedProductPhotos({spec: {...spec, photoOrder}});
+    delete spec.photoOrder;
+    if (ordered.some((photo, index) => photo.index !== index)) {
+      spec.photoOrder = ordered.map(photo => photo.index);
+    }
     if (JSON.stringify(spec).length > 49000) {
       alert('ข้อมูลรูปและรายละเอียดใหญ่เกินไป กรุณาลดจำนวนรูป');
       return;
@@ -728,7 +777,7 @@
         saveStatus.textContent = 'ระบบรับคำขอแล้ว แต่ยังไม่พบรายการในชีต กรุณาโหลดใหม่เพื่อตรวจสอบก่อนเพิ่มซ้ำ';
         return;
       }
-      saveStatus.textContent = await checkPublished(saved, channels, status, expectedImages);
+      saveStatus.textContent = await checkPublished(saved, channels, status, expectedImages, photoOrderKey({spec}));
     } catch(err) {
       if (accepted) saveStatus.textContent = 'ระบบรับคำขอแล้ว แต่โหลดรายการกลับไม่ได้ กรุณาโหลดใหม่ก่อนเพิ่มซ้ำ';
       showApiError(err);
