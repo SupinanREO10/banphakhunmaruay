@@ -151,10 +151,13 @@
       <div class="form-grid mt-16">
         <div class="form-field full">
           <label for="fPhotos">แนบรูปสินค้า</label>
-          <input type="file" id="fPhotos" accept="image/jpeg,image/png,image/webp" multiple />
-          <div class="hint">เลือกพร้อมกันได้ 1–4 รูป ระบบจะใช้ชุดใหม่แทนรูปเดิมเมื่อบันทึก</div>
+          <input type="file" id="fPhotos" accept="image/*,.jpg,.jpeg,.png,.webp" multiple aria-describedby="photoStatus" />
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="retryPhotos" disabled>ส่งรูปที่เลือกอีกครั้ง</button>
+          </div>
+          <div class="hint">เลือก JPEG, PNG หรือ WebP ได้ 1–4 รูป ระบบจะใช้ชุดใหม่แทนรูปเดิมเมื่อบันทึก</div>
           <div id="photoPreview" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-          <div id="photoStatus" role="status"></div>
+          <div id="photoStatus" role="status" aria-live="polite" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere">ยังไม่ได้เลือกไฟล์รูป</div>
           <div class="row-actions">
             <button type="button" class="btn btn-outline btn-sm" id="restorePhotos">คืนค่ารูปเดิม</button>
             <button type="button" class="btn btn-outline btn-sm" id="clearPhotos">ล้างรูปทั้งหมด</button>
@@ -209,9 +212,11 @@
   const linkInput = document.getElementById('fImageUrl');
   const preview = document.getElementById('photoPreview');
   const photoStatus = document.getElementById('photoStatus');
+  const retryPhotos = document.getElementById('retryPhotos');
   const publishButton = document.getElementById('btnPublishProduct');
   let photos = [];
   let uploadVersion = 0;
+  let pendingFiles = [];
   let savingProduct = false;
 
   function showPreview() {
@@ -235,7 +240,9 @@
     linkInput.value = spec.imageUrl || '';
     document.getElementById('fDetailLinks').value = productDetailImages({spec}).join('\n');
     fileInput.value = '';
-    photoStatus.textContent = '';
+    pendingFiles = [];
+    retryPhotos.disabled = true;
+    photoStatus.textContent = photos.length ? 'มีรูปเดิม ' + photos.length + ' รูป' : 'ยังไม่ได้เลือกไฟล์รูป';
     publishButton.disabled = false;
     showPreview();
   }
@@ -288,7 +295,15 @@
     try {
       const source = new Image();
       source.src = objectUrl;
-      await source.decode();
+      let deadline;
+      try {
+        await Promise.race([
+          source.decode(),
+          new Promise((resolve, reject) => {
+            deadline = setTimeout(() => reject(new Error('อ่านรูปใช้เวลานานเกินไป')), 15000);
+          })
+        ]);
+      } finally { clearTimeout(deadline); }
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d');
       const longest = Math.max(source.naturalWidth, source.naturalHeight);
@@ -311,13 +326,16 @@
     }
   }
 
-  fileInput.addEventListener('change', async () => {
-    const files = Array.from(fileInput.files);
-    if (!files.length) return;
-    if (savingProduct) return;
+  async function sendSelectedPhotos(files) {
+    if (!files.length || savingProduct) return;
     const version = ++uploadVersion;
     publishButton.disabled = true;
-    photoStatus.textContent = 'กำลังเตรียมรูป…';
+    retryPhotos.disabled = true;
+    const names = files.map(file => file.name).join(', ');
+    photoStatus.textContent = 'ได้รับไฟล์แล้ว: ' + names;
+    // Yield so the selection confirmation is visible before image preparation.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (version !== uploadVersion) return;
     try {
       if (files.length > 4) throw new Error('เลือกได้ไม่เกิน 4 รูป');
       const next = [];
@@ -326,7 +344,7 @@
         throw new Error('รองรับไฟล์ความละเอียดสูงไม่เกิน 4 MB ต่อรูป');
       }
       for (const [index, file] of files.entries()) {
-        photoStatus.textContent = 'กำลังเตรียมภาพย่อ ' + (index + 1) + ' / ' + files.length;
+        photoStatus.textContent = 'กำลังเตรียมภาพย่อ ' + (index + 1) + ' / ' + files.length + ' · ' + file.name;
         try {
           next.push(await encodePhoto(file, Math.floor(45000 / files.length)));
         } catch {
@@ -334,7 +352,7 @@
         }
         if (version !== uploadVersion) return;
         if (photoStorageConfigured) {
-          photoStatus.textContent = 'กำลังเก็บไฟล์ต้นฉบับใน Google Drive ' + (index + 1) + ' / ' + files.length;
+          photoStatus.textContent = 'กำลังเก็บไฟล์ต้นฉบับใน Google Drive ' + (index + 1) + ' / ' + files.length + ' · ' + file.name;
           originals.push(await uploadOriginalPhoto(file));
           if (version !== uploadVersion) return;
         }
@@ -347,13 +365,30 @@
         ? 'พร้อมบันทึกภาพความละเอียดสูง ' + photos.length + ' รูป'
         : 'พร้อมบันทึกภาพย่อ ' + photos.length + ' รูป หากต้องการเห็นเนื้อผ้าเมื่อซูม ให้ใส่ลิงก์ภาพความละเอียดสูง';
       publishButton.disabled = false;
+      pendingFiles = [];
     } catch (err) {
       if (version !== uploadVersion) return;
-      photoStatus.textContent = (err.message || 'เตรียมรูปไม่สำเร็จ') + ' กรุณาเลือกไฟล์ใหม่หรือกดคืนค่ารูปเดิม';
-    } finally {
-      if (version === uploadVersion) fileInput.value = '';
+      photoStatus.textContent = (err.message || 'เตรียมรูปไม่สำเร็จ') + ' · ไฟล์ที่เลือก: ' + names;
+      retryPhotos.disabled = false;
     }
+  }
+
+  function receiveSelectedPhotos() {
+    const files = Array.from(fileInput.files || []);
+    if (!files.length || savingProduct) return;
+    // Some pickers emit both input and change for the same selection.
+    fileInput.value = '';
+    pendingFiles = files;
+    sendSelectedPhotos(files);
+  }
+
+  fileInput.addEventListener('input', receiveSelectedPhotos);
+  fileInput.addEventListener('change', receiveSelectedPhotos);
+  fileInput.addEventListener('cancel', () => {
+    if (!pendingFiles.length && !photos.length) photoStatus.textContent = 'ยังไม่ได้เลือกไฟล์รูป';
   });
+  retryPhotos.addEventListener('click', () => sendSelectedPhotos(pendingFiles));
+
   linkInput.addEventListener('change', showPreview);
   document.getElementById('clearPhotos').addEventListener('click', () => resetPhotos());
   document.getElementById('restorePhotos').addEventListener('click', () => {
