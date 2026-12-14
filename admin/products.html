@@ -10,6 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/admin.css?v=mobile1">
+<style>
+  #photoProgressPanel{flex:0 0 100%;min-width:0;padding:7px 10px;border:1px solid var(--border);
+    border-radius:8px;background:var(--cream);color:var(--ink);font-size:13px;line-height:1.35}
+  #photoProgressPanel[hidden],#photoProgressBar[hidden]{display:none}
+  #photoProgressPanel p{margin:0;overflow-wrap:anywhere;max-height:3.1em;overflow:auto}
+  #photoProgressBar{display:block;width:100%;height:8px;margin-top:6px;accent-color:var(--gold)}
+  #productModal .modal-foot{flex-wrap:wrap}
+</style>
 </head>
 <body>
 <div class="app">
@@ -157,7 +165,7 @@
           </div>
           <div class="hint">เลือก JPEG, PNG หรือ WebP ได้ 1–4 รูป ระบบจะใช้ชุดใหม่แทนรูปเดิมเมื่อบันทึก</div>
           <div id="photoPreview" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-          <div id="photoStatus" role="status" aria-live="polite" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere">ยังไม่ได้เลือกไฟล์รูป</div>
+          <div id="photoStatus" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere">ยังไม่ได้เลือกไฟล์รูป</div>
           <div class="row-actions">
             <button type="button" class="btn btn-outline btn-sm" id="restorePhotos">คืนค่ารูปเดิม</button>
             <button type="button" class="btn btn-outline btn-sm" id="clearPhotos">ล้างรูปทั้งหมด</button>
@@ -190,6 +198,10 @@
       </div>
     </div>
     <div class="modal-foot">
+      <div id="photoProgressPanel" hidden>
+        <p id="photoFooterStatus" role="status"></p>
+        <progress id="photoProgressBar" aria-label="จำนวนรูปที่เตรียมเสร็จ" hidden></progress>
+      </div>
       <button class="btn btn-outline" onclick="closeModal('productModal')">ยกเลิก</button>
       <button class="btn btn-gold" id="btnPublishProduct">บันทึกสินค้า</button>
     </div>
@@ -212,11 +224,26 @@
   const linkInput = document.getElementById('fImageUrl');
   const preview = document.getElementById('photoPreview');
   const photoStatus = document.getElementById('photoStatus');
+  const progressPanel = document.getElementById('photoProgressPanel');
+  const footerStatus = document.getElementById('photoFooterStatus');
+  const progressBar = document.getElementById('photoProgressBar');
   const retryPhotos = document.getElementById('retryPhotos');
   const publishButton = document.getElementById('btnPublishProduct');
   let photos = [];
   let uploadVersion = 0;
   let pendingFiles = [];
+  let lastFileSelection = '';
+  
+  function showPhotoStatus(message, completed = 0, total = 0, footerMessage = message) {
+    photoStatus.textContent = message;
+    footerStatus.textContent = footerMessage;
+    progressPanel.hidden = false;
+    progressBar.hidden = !total;
+    if (total) {
+      progressBar.max = total;
+      progressBar.value = completed;
+    }
+  }
   let savingProduct = false;
 
   function showPreview() {
@@ -241,6 +268,9 @@
     document.getElementById('fDetailLinks').value = productDetailImages({spec}).join('\n');
     fileInput.value = '';
     pendingFiles = [];
+    lastFileSelection = '';
+    progressPanel.hidden = true;
+    footerStatus.textContent = '';
     retryPhotos.disabled = true;
     photoStatus.textContent = photos.length ? 'มีรูปเดิม ' + photos.length + ' รูป' : 'ยังไม่ได้เลือกไฟล์รูป';
     publishButton.disabled = false;
@@ -332,7 +362,7 @@
     publishButton.disabled = true;
     retryPhotos.disabled = true;
     const names = files.map(file => file.name).join(', ');
-    photoStatus.textContent = 'ได้รับไฟล์แล้ว: ' + names;
+    showPhotoStatus('ได้รับไฟล์แล้ว: ' + names, 0, files.length, 'ได้รับไฟล์แล้ว ' + files.length + ' รูป');
     // Yield so the selection confirmation is visible before image preparation.
     await new Promise(resolve => setTimeout(resolve, 0));
     if (version !== uploadVersion) return;
@@ -344,7 +374,9 @@
         throw new Error('รองรับไฟล์ความละเอียดสูงไม่เกิน 4 MB ต่อรูป');
       }
       for (const [index, file] of files.entries()) {
-        photoStatus.textContent = 'กำลังเตรียมภาพย่อ ' + (index + 1) + ' / ' + files.length + ' · ' + file.name;
+        const count = (index + 1) + ' / ' + files.length;
+        const prepare = 'กำลังเตรียมภาพย่อ ' + count;
+        showPhotoStatus(prepare + ' · ' + file.name, index, files.length, prepare);
         try {
           next.push(await encodePhoto(file, Math.floor(45000 / files.length)));
         } catch {
@@ -352,7 +384,8 @@
         }
         if (version !== uploadVersion) return;
         if (photoStorageConfigured) {
-          photoStatus.textContent = 'กำลังเก็บไฟล์ต้นฉบับใน Google Drive ' + (index + 1) + ' / ' + files.length + ' · ' + file.name;
+          const uploading = 'กำลังส่งรูป ' + count + ' ไปยัง Google Drive';
+          showPhotoStatus(uploading + ' · ' + file.name, index, files.length, uploading);
           originals.push(await uploadOriginalPhoto(file));
           if (version !== uploadVersion) return;
         }
@@ -361,23 +394,30 @@
       photos = next;
       linkInput.value = '';
       showPreview();
-      photoStatus.textContent = photoStorageConfigured
-        ? 'พร้อมบันทึกภาพความละเอียดสูง ' + photos.length + ' รูป'
-        : 'พร้อมบันทึกภาพย่อ ' + photos.length + ' รูป หากต้องการเห็นเนื้อผ้าเมื่อซูม ให้ใส่ลิงก์ภาพความละเอียดสูง';
+      const done = (photoStorageConfigured ? 'พร้อมบันทึกภาพความละเอียดสูง ' : 'พร้อมบันทึกภาพย่อ ') + photos.length + ' รูป';
+      showPhotoStatus(done, files.length, files.length);
       publishButton.disabled = false;
       pendingFiles = [];
     } catch (err) {
       if (version !== uploadVersion) return;
-      photoStatus.textContent = (err.message || 'เตรียมรูปไม่สำเร็จ') + ' · ไฟล์ที่เลือก: ' + names;
+      const error = err.message || 'เตรียมรูปไม่สำเร็จ';
+      showPhotoStatus(error + ' · ไฟล์ที่เลือก: ' + names, 0, 0, error);
       retryPhotos.disabled = false;
+    } finally {
+      if (version === uploadVersion) {
+        fileInput.value = '';
+        lastFileSelection = '';
+      }
     }
   }
 
   function receiveSelectedPhotos() {
     const files = Array.from(fileInput.files || []);
     if (!files.length || savingProduct) return;
-    // Some pickers emit both input and change for the same selection.
-    fileInput.value = '';
+    // Leave the picker value intact while mobile browsers deliver both events.
+    const selection = JSON.stringify(files.map(file => [file.name, file.size, file.lastModified]));
+    if (selection === lastFileSelection) return;
+    lastFileSelection = selection;
     pendingFiles = files;
     sendSelectedPhotos(files);
   }
