@@ -7,4 +7,4 @@
 const API_BASE_URL = "https://script.google.com/macros/s/AKfycbwzvDKvgKmGFQlIt_-daqQJ_cbl9QJYBAYWlI2nadLlAON-7Ia_OMzSw9Wdt4pEEctN/exec";
 
 // Optional Apps Script product photo service. Set after deploying gas/PhotoStorage.gs.
-const PHOTO_STORAGE_URL = '';
+const PHOTO_STORAGE_URL = 'https://script.google.com/macros/s/AKfycbz4zQzNfZ70rZvGoFTIZ7Mabah1vxYDP1qoL18O8SIzalWkGvbtdjnubXJH6yx3AikauA/exec';
