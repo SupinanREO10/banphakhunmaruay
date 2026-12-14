@@ -435,6 +435,37 @@
 
   .reveal{ opacity:0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.in{ opacity:1; transform:none; }
+
+  .view-photo{border:0;background:transparent;padding:0;color:inherit;cursor:zoom-in;width:100%;height:100%;position:relative}
+  .view-photo img,.photo-viewport img,.product-grid button img{
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;
+  }
+  .view-photo img,.photo-viewport img,.product-grid button img{pointer-events:none}
+  .view-photo::after,.photo-stage::after{
+    content:"บ้านผ้าคุณมารวย";position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(-24deg);white-space:nowrap;
+    font-size:clamp(12px,3vw,24px);font-weight:700;color:#fff9;
+    text-shadow:0 1px 4px #0009;pointer-events:none;user-select:none;
+  }
+  .card-media .badge{z-index:1;pointer-events:none}
+  .photo-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;
+    width:min(1100px,96vw);height:min(850px,94dvh);max-width:none;max-height:none;
+    border:0;border-radius:14px;padding:0;background:#191514;color:white}
+  .photo-dialog[open]{display:flex;flex-direction:column}
+  .photo-dialog::backdrop{background:#100b09e8}
+  .photo-header,.photo-controls{display:flex;align-items:center;justify-content:center;
+    gap:8px;padding:8px 12px;flex-wrap:wrap}
+  .photo-header{justify-content:space-between;flex-wrap:nowrap}
+  .photo-header h2{font-size:clamp(14px,2.2vw,20px);margin:0;color:inherit}
+  .photo-dialog button{font:inherit;min-height:44px;padding:4px 12px;border-radius:8px;
+    background:#fff4df;color:#382317;border:0;cursor:pointer}
+  .photo-dialog button:disabled{opacity:.46;cursor:default}
+  .photo-viewport{flex:1;min-height:0;overflow:auto;background:#0e0c0b}
+  .photo-stage{position:relative;display:grid;place-items:center;margin:auto}
+  .photo-stage img{display:block;width:100%;height:100%;object-fit:contain}
+  .photo-hint{text-align:center;font-size:13px;color:#e7d6c5;margin:0 8px 8px}
+  #photoCount{min-width:46px;text-align:center}
+  body:has(.photo-dialog[open]){overflow:hidden}
 </style>
 </head>
 <body>
@@ -663,7 +694,29 @@
   </div>
 </footer>
 
+<dialog class="photo-dialog" id="photoDialog" aria-labelledby="photoTitle">
+  <div class="photo-header">
+    <h2 id="photoTitle"></h2>
+    <button type="button" id="photoClose" aria-label="ปิดรูปสินค้า" autofocus>ปิด</button>
+  </div>
+  <div class="photo-viewport" id="photoViewport" tabindex="0" aria-label="รูปสินค้า เลื่อนดูรายละเอียดเมื่อซูม">
+    <div class="photo-stage" id="photoStage">
+      <img id="photoFull" alt="" draggable="false" referrerpolicy="no-referrer">
+    </div>
+  </div>
+  <div class="photo-controls">
+    <button type="button" id="photoPrevious" aria-label="รูปก่อนหน้า">‹</button>
+    <span id="photoCount" aria-live="polite"></span>
+    <button type="button" id="photoNext" aria-label="รูปถัดไป">›</button>
+    <button type="button" id="photoZoomOut" aria-label="ซูมออก">−</button>
+    <button type="button" id="photoReset" aria-label="คืนขนาดพอดีจอ">100%</button>
+    <button type="button" id="photoZoomIn" aria-label="ซูมเข้า">+</button>
+  </div>
+  <p class="photo-hint" id="photoHint" role="status">กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า</p>
+</dialog>
+
 <script src="catalog.js?v=20261214photos"></script>
+<script src="photo-viewer.js?v=1"></script>
 <script src="config.js"></script>
 <script>
   // ================= CONFIG (แก้ก่อนใช้งานจริง) =================
@@ -791,7 +844,7 @@
           <span class="badge ${badgeClass}">${badgeText}</span>
           ${p.highlight ? `<span class="badge premium">&#9813; พรีเมี่ยม</span>` : ""}
           ${stockBadge ? `<span class="badge ${stockBadge.cls}">${stockBadge.text}</span>` : ""}
-          ${p.images.length ? `<img src="${safeAttr(p.images[0])}" alt="${safeAttr(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;min-height:0" referrerpolicy="no-referrer">` : `<div class="icon">${p.icon}</div>`}
+          ${p.images.length ? `<button type="button" class="view-photo" aria-label="ขยายรูป ${safeAttr(p.name)}"><img src="${safeAttr(p.images[0])}" alt="${safeAttr(p.name)}" loading="lazy" draggable="false" style="width:100%;height:100%;object-fit:contain;min-height:0" referrerpolicy="no-referrer"></button>` : `<div class="icon">${p.icon}</div>`}
         </div>
         <div class="card-body">
           <div class="code">รหัสสินค้า: ${escapeHtml(p.code)}</div>
@@ -807,6 +860,8 @@
       `;
       const photo = card.querySelector('img');
       if (photo) {
+        let selectedPhoto = 0;
+        card.querySelector('.view-photo').addEventListener('click', () => openProductPhotos(p, selectedPhoto));
         photo.onerror = () => { photo.alt = 'โหลดรูปไม่ได้'; };
         if (p.images.length > 1) {
           const gallery = document.createElement('div');
@@ -816,8 +871,9 @@
             button.type = 'button';
             button.setAttribute('aria-label', 'ดูรูปที่ ' + (i + 1));
             button.style.cssText = 'padding:2px;background:white;border:1px solid var(--gold);cursor:pointer';
-            button.innerHTML = `<img src="${safeAttr(url)}" alt="" referrerpolicy="no-referrer" style="width:48px;height:48px;object-fit:cover">`;
+            button.innerHTML = `<img src="${safeAttr(url)}" alt="" draggable="false" referrerpolicy="no-referrer" style="width:48px;height:48px;object-fit:cover">`;
             button.addEventListener('click', () => {
+              selectedPhoto = i;
               photo.src = url;
               photo.alt = p.name + ' รูปที่ ' + (i + 1);
             });
@@ -858,11 +914,12 @@
       const badgeText = p.cat === 'new' ? 'สินค้าใหม่ มือ 1' : 'สินค้ามือสอง';
       slide.innerHTML = `
         <div class="feat-card">
-          <div class="feat-icon">${p.images.length ? `<img src="${safeAttr(p.images[0])}" alt="${safeAttr(p.name)}" style="max-width:100%;max-height:150px;object-fit:contain" referrerpolicy="no-referrer">` : p.icon}</div>
+          <div class="feat-icon">${p.images.length ? `<button type="button" class="view-photo" aria-label="ขยายรูป ${safeAttr(p.name)}"><img src="${safeAttr(p.images[0])}" alt="${safeAttr(p.name)}" draggable="false" style="display:block;margin:auto;max-width:100%;max-height:150px;object-fit:contain" referrerpolicy="no-referrer"></button>` : p.icon}</div>
           <span class="feat-badge">${badgeText}</span>
           <div class="feat-name">${escapeHtml(p.name)}</div>
           <div class="feat-price">${p.price} บาท</div>
         </div>`;
+      slide.querySelector('.view-photo')?.addEventListener('click', () => openProductPhotos(p, 0));
       slider.appendChild(slide);
 
       const dot = document.createElement('div');
