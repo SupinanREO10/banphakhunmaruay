@@ -90,10 +90,10 @@ function productGallery(product) {
   return orderedProductPhotos(product).map(photo => photo.preview);
 }
 
-async function resolveProductImage(url) {
+async function resolveProductImage(url, signal) {
   if (typeof PHOTO_STORAGE_URL === 'undefined' || !PHOTO_STORAGE_URL ||
       !url.startsWith(PHOTO_STORAGE_URL + '?photo=')) return url;
-  const response = await fetch(url);
+  const response = await fetch(url, {signal});
   const data = await response.json();
   if (!data.ok || !/^data:image\/(?:jpeg|png|webp);base64,/.test(data.image)) {
     throw new Error('เปิดไฟล์ภาพความละเอียดสูงไม่ได้');

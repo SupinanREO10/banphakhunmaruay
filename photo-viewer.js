@@ -9,10 +9,12 @@ const photoZoomOut = document.getElementById('photoZoomOut');
 const photoZoomIn = document.getElementById('photoZoomIn');
 const photoReset = document.getElementById('photoReset');
 const photoHint = document.getElementById('photoHint');
+const photoLoading = document.getElementById('photoLoading');
 let viewingProduct;
 let photoIndex = 0;
 let zoom = 1;
 let photoRequest = 0;
+let photoController;
 
 function setPhotoZoom(value) {
   const width = photoViewport.clientWidth;
@@ -30,27 +32,65 @@ function setPhotoZoom(value) {
   photoReset.textContent = Math.round(zoom * 100) + '%';
 }
 
-function showProductPhoto(index) {
+function setPhotoLoading(loading) {
+  photoLoading.hidden = !loading;
+  photoViewport.setAttribute('aria-busy', String(loading));
+}
+
+async function loadPhotoSource(url, signal) {
+  const source = await resolveProductImage(url, signal);
+  const image = new Image();
+  image.referrerPolicy = 'no-referrer';
+  image.src = source;
+  await image.decode();
+  return source;
+}
+
+async function showProductPhoto(index) {
   const images = viewingProduct.images;
   photoIndex = Math.max(0, Math.min(images.length - 1, index));
-  photoFull.alt = viewingProduct.name + ' รูปที่ ' + (photoIndex + 1);
-  photoHint.textContent = 'กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า';
-  photoFull.src = images[photoIndex];
+  const preview = images[photoIndex];
   const detail = viewingProduct.detailImages?.[photoIndex];
   const request = ++photoRequest;
-  if (detail && detail !== images[photoIndex]) {
-    resolveProductImage(detail).then(source => {
-      if (photoDialog.open && request === photoRequest) photoFull.src = source;
-    }).catch(() => {
-      if (photoDialog.open && request === photoRequest) {
-        photoHint.textContent = 'เปิดภาพความละเอียดสูงไม่ได้ กำลังใช้ภาพย่อ';
-      }
-    });
-  }
+  photoController?.abort();
+  const controller = new AbortController();
+  photoController = controller;
+  photoFull.alt = viewingProduct.name + ' รูปที่ ' + (photoIndex + 1);
+  const help = 'กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า';
+  photoHint.textContent = help;
+  photoFull.removeAttribute('src');
+  if (detail && detail !== preview) photoFull.src = preview;
   photoCount.textContent = (photoIndex + 1) + ' / ' + images.length;
   photoPrevious.disabled = photoIndex === 0;
   photoNext.disabled = photoIndex === images.length - 1;
   setPhotoZoom(1);
+  setPhotoLoading(true);
+
+  let timer;
+  try {
+    const source = await Promise.race([
+      loadPhotoSource(detail || preview, controller.signal),
+      new Promise((resolve, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new Error('Photo load timed out'));
+        }, 20000);
+      })
+    ]);
+    if (photoDialog.open && request === photoRequest) {
+      photoFull.src = source;
+      photoHint.textContent = help;
+    }
+  } catch {
+    if (photoDialog.open && request === photoRequest) {
+      photoHint.textContent = detail && detail !== preview && photoFull.hasAttribute('src')
+        ? 'เปิดภาพความละเอียดสูงไม่ได้ กำลังแสดงภาพย่อ'
+        : 'โหลดรูปนี้ไม่ได้ กรุณาลองเปิดรูปอีกครั้ง';
+    }
+  } finally {
+    clearTimeout(timer);
+    if (request === photoRequest) setPhotoLoading(false);
+  }
 }
 
 function openProductPhotos(product, index) {
@@ -63,6 +103,8 @@ function openProductPhotos(product, index) {
 document.getElementById('photoClose').addEventListener('click', () => photoDialog.close());
 photoDialog.addEventListener('close', () => {
   photoRequest++;
+  photoController?.abort();
+  setPhotoLoading(false);
   photoFull.removeAttribute('src');
 });
 photoDialog.addEventListener('click', event => {
@@ -78,14 +120,10 @@ photoZoomIn.addEventListener('click', () => setPhotoZoom(zoom + 0.5));
 photoReset.addEventListener('click', () => setPhotoZoom(1));
 photoViewport.addEventListener('dblclick', () => setPhotoZoom(zoom === 1 ? 2 : 1));
 photoFull.addEventListener('error', () => {
-  if (!photoDialog.open) return;
-  const fallback = viewingProduct.images[photoIndex];
-  if (fallback && photoFull.getAttribute('src') !== fallback) {
-    photoFull.src = fallback;
-    photoHint.textContent = 'เปิดรูปความละเอียดสูงไม่ได้ กำลังแสดงรูปที่บันทึกไว้';
-    return;
+  if (photoDialog.open && photoFull.hasAttribute('src')) {
+    photoFull.removeAttribute('src');
+    if (photoLoading.hidden) photoHint.textContent = 'โหลดรูปนี้ไม่ได้ กรุณาลองเปิดรูปอีกครั้ง';
   }
-  photoHint.textContent = 'โหลดรูปนี้ไม่ได้';
 });
 window.addEventListener('resize', () => {
   if (photoDialog.open) setPhotoZoom(zoom);

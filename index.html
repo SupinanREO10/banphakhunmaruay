@@ -437,7 +437,16 @@
   .photo-dialog button{font:inherit;min-height:44px;padding:4px 12px;border-radius:8px;
     background:#fff4df;color:#382317;border:0;cursor:pointer}
   .photo-dialog button:disabled{opacity:.46;cursor:default}
+  .photo-frame{position:relative;display:flex;flex:1;min-height:0}
   .photo-viewport{flex:1;min-height:0;overflow:auto;background:#0e0c0b}
+  .photo-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .photo-loading[hidden]{display:none}
+  .photo-loading span{display:flex;align-items:center;gap:10px;max-width:90%;padding:12px 16px;
+    border:1px solid #fff3;border-radius:12px;background:#211810f2;color:#fff9ee;text-align:center}
+  .photo-loading span::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;
+    border:2px solid #ffffff50;border-top-color:#f0c980;animation:photo-loading-spin .8s linear infinite}
+  @keyframes photo-loading-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.photo-loading span::before{animation:none}}
   .photo-stage{position:relative;display:grid;place-items:center;margin:auto}
   .photo-stage img{display:block;width:100%;height:100%;object-fit:contain}
   .photo-hint{text-align:center;font-size:13px;color:#e7d6c5;margin:0 8px 8px}
@@ -643,10 +652,13 @@
     <h2 id="photoTitle"></h2>
     <button type="button" id="photoClose" aria-label="ปิดรูปสินค้า" autofocus>ปิด</button>
   </div>
+  <div class="photo-frame">
   <div class="photo-viewport" id="photoViewport" tabindex="0" aria-label="รูปสินค้า เลื่อนดูรายละเอียดเมื่อซูม">
     <div class="photo-stage" id="photoStage">
       <img id="photoFull" alt="" draggable="false" referrerpolicy="no-referrer">
     </div>
+  </div>
+  <div class="photo-loading" id="photoLoading" role="status" hidden><span>กำลังโหลดภาพขนาดใหญ่…</span></div>
   </div>
   <div class="photo-controls">
     <button type="button" id="photoPrevious" aria-label="รูปก่อนหน้า">‹</button>
@@ -659,8 +671,8 @@
   <p class="photo-hint" id="photoHint" role="status">กด + แล้วเลื่อนภาพเพื่อดูเนื้อผ้า</p>
 </dialog>
 
-<script src="catalog.js?v=photo-order1"></script>
-<script src="photo-viewer.js?v=3"></script>
+<script src="catalog.js?v=photo-loading1"></script>
+<script src="photo-viewer.js?v=loading1"></script>
 <script src="config.js?v=20261214drive"></script>
 <script>
   // ================= CONFIG (แก้ก่อนใช้งานจริง) =================
