@@ -131,24 +131,26 @@
   }
   .nav-wrap{
     display:flex; align-items:center; justify-content:space-between;
-    padding: 10px 24px;
-    max-width: 1180px; margin: 0 auto;
+    min-height:68px; gap:16px; padding: 7px clamp(12px,2vw,24px);
+    max-width: 1240px; margin: 0 auto;
   }
-  .brand{ display:flex; align-items:center; gap:10px; }
-  .brand img{ height: 52px; width:auto; }
+  .brand{ display:flex; align-items:center; gap:9px; flex:none; white-space:nowrap; }
+  .brand img{ height:44px; width:auto; }
   .brand-text{ font-family:'Noto Serif Thai',serif; font-weight:700; color:var(--brown-deep); font-size: 18px; line-height:1.2; }
-  .brand-text span{ display:block; font-family:'Prompt',sans-serif; font-weight:400; font-size:12px; color: var(--brown-soft); letter-spacing:1px; }
 
-  nav.links{ display:flex; align-items:center; gap: 28px; }
+  nav.links{ display:flex; align-items:center; gap:clamp(12px,1.55vw,20px); white-space:nowrap; }
   nav.links a{ font-weight:500; color: var(--brown); font-size: 15.5px; }
   nav.links a:hover{ color: var(--gold); }
+  .nav-cta{ flex:none; white-space:nowrap; }
+  .nav-line-cta{ display:none; }
 
   .nav-cta{ display:flex; align-items:center; gap:12px; }
   .hamburger{ display:none; background:none; border:none; font-size:26px; color:var(--brown-deep); cursor:pointer; }
 
-  @media (max-width: 900px){
+  @media (max-width: 1060px){
     nav.links{
-      position:fixed; top:74px; left:0; right:0; bottom:0;
+      position:absolute; top:100%; left:0; right:0; max-height:calc(100dvh - 68px);
+      visibility:hidden;
       background: var(--ivory);
       flex-direction:column; align-items:flex-start; gap:0;
       padding: 10px 24px 30px;
@@ -156,11 +158,12 @@
       transition: transform .25s ease;
       overflow-y:auto;
     }
-    nav.links.open{ transform: translateX(0); }
+    nav.links.open{ transform: translateX(0); visibility:visible; }
     nav.links a{ padding: 16px 0; width:100%; border-bottom:1px solid var(--cream-2); font-size:18px; }
-    .hamburger{ display:block; }
+    .hamburger{ display:block; min-width:44px; min-height:44px; }
     .nav-cta .btn-sm-desktop{ display:none; }
-    .nav-line-cta{ margin-top:14px; border-bottom:none !important; justify-content:center; }
+    .brand-text{font-size:clamp(15px,4.2vw,18px)}
+    .nav-line-cta{ display:inline-flex; margin-top:14px; border-bottom:none !important; justify-content:center; }
   }
 
   /* ---------- Hero ---------- */
@@ -570,7 +573,7 @@
   #top.hero{background:radial-gradient(ellipse at 48% 54%,#fffaf0,#f0e8d8 78%,#ece0ca);color:#232832;padding:24px 0 38px}
   #top.hero::before{opacity:.2;background:repeating-linear-gradient(138deg,transparent 0 16px,#aa8d5822 17px,transparent 18px 34px)}
   .silk-stage{max-width:1240px;margin:auto;padding:0 18px}
-  .stage-head{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+  .stage-head{display:flex;justify-content:space-between;align-items:end;gap:10px;white-space:nowrap}
   #top .stage-head h1{font-size:clamp(26px,4.1vw,53px);line-height:1.18;margin:0;color:#172732}
   .stage-head a{color:#243c3c;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
   .look-rail{height:clamp(340px,48vw,640px);position:relative;perspective:1100px;isolation:isolate;touch-action:pan-y;overflow:clip;
@@ -589,7 +592,7 @@
   .look-card[hidden]{display:none}
   .stage-caption{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:auto;max-width:920px}
   .stage-current{text-align:center;max-width:min(56vw,480px);min-width:0}
-  .stage-current h2{font-size:clamp(16px,2.6vw,26px);margin:0;color:#192d38;overflow-wrap:anywhere}
+  .stage-current h2{font-size:clamp(16px,2.6vw,26px);margin:0;color:#192d38;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stage-current p{font-size:13px;color:#555c5a;margin:5px 0}
   .stage-caption>button{justify-self:center;min-width:44px;min-height:44px;border:1px solid #8f8170;background:#fff9ed;
     color:#243a40;border-radius:50%;font:inherit;font-size:23px;cursor:pointer}
@@ -608,7 +611,9 @@
     .look-card{height:83%;border-radius:9px}
     .stage-caption{gap:7px;grid-template-columns:48px 1fr 48px}
     .stage-current{max-width:none}
-    .stage-actions .btn{padding:8px 12px;font-size:13px;white-space:normal;text-align:center}
+    .stage-actions{gap:6px;margin-top:12px}
+    .stage-actions .btn{padding:8px clamp(7px,2.5vw,12px);font-size:13px;white-space:nowrap;text-align:center}
+    .stage-head a{font-size:14px}
   }
   @media(prefers-reduced-motion:reduce){.look-card{transition:none}}
 
@@ -621,20 +626,20 @@
   <div class="nav-wrap">
     <a class="brand" href="#top">
       <img src="logo บ้านผ้าคุณมารวย.png" alt="โลโก้บ้านผ้าคุณมารวย" />
-      <div class="brand-text">บ้านผ้าคุณมารวย<span>ผ้าไหมไทยแท้ · ชุดผ้าไทยตัดสำเร็จ</span></div>
+      <div class="brand-text">บ้านผ้าคุณมารวย</div>
     </a>
     <nav class="links" id="navLinks">
       <a href="#new">สินค้าใหม่</a>
       <a href="#secondhand">สินค้ามือสอง</a>
-      <a href="#silkFinder">ตัวช่วยเลือกผ้าไหม</a>
-      <a href="#catalog">แคตตาล็อกทั้งหมด</a>
+      <a href="#silkFinder">ตัวช่วยเลือกผ้า</a>
+      <a href="#catalog">สินค้าทั้งหมด</a>
       <a href="#howto">วิธีสั่งซื้อ</a>
       <a href="#contact">ติดต่อร้าน</a>
       <a class="btn btn-line btn-sm nav-line-cta" href="#" id="navLineBtn">สั่งซื้อ/สอบถาม</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-line btn-sm btn-sm-desktop" href="#" id="topLineBtn">เพิ่มเพื่อน LINE</a>
-      <button class="hamburger" id="hamburgerBtn" aria-label="เมนู">&#9776;</button>
+      <a class="btn btn-line btn-sm btn-sm-desktop" href="#" id="topLineBtn">แชต LINE</a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="เมนู" aria-controls="navLinks" aria-expanded="false">&#9776;</button>
     </div>
   </div>
 </header>
@@ -644,8 +649,8 @@
 <section class="hero" id="top">
   <div class="silk-stage">
     <div class="stage-head">
-      <h1>ชมผ้าไหมทีละลาย</h1>
-      <a href="#silkFinder">เลือกตามงบและประเภทผ้า</a>
+      <h1>ชมผ้าไหม</h1>
+      <a href="#silkFinder" aria-label="เลือกผ้าตามงบและประเภท">เลือกตามงบ</a>
     </div>
     <div class="look-rail" id="lookRail" aria-label="เวทีภาพสินค้า" tabindex="0">
       <div class="stage-empty" id="lookEmpty">
@@ -662,9 +667,9 @@
     </div>
     <div class="stage-slider-wrap"><input id="stageSlider" aria-label="เลื่อนไปยังภาพสินค้า" type="range" min="0" max="0" value="0" hidden></div>
     <div class="stage-actions">
-      <button id="stageZoom" type="button" class="btn btn-outline" hidden>ขยายดูเนื้อผ้า</button>
-      <a id="stageInquiry" class="btn btn-line" target="_blank" rel="noopener" hidden>สอบถามใน LINE</a>
-      <a href="#catalog" class="btn btn-gold">ดูสินค้าทั้งหมด</a>
+      <button id="stageZoom" type="button" class="btn btn-outline" hidden>ขยายรูป</button>
+      <a id="stageInquiry" class="btn btn-line" target="_blank" rel="noopener" hidden>แชต LINE</a>
+      <a href="#catalog" class="btn btn-gold">ดูทั้งหมด</a>
     </div>
   </div>
 </section>
@@ -879,8 +884,12 @@
   // เมนูมือถือ
   const hamburgerBtn = document.getElementById('hamburgerBtn');
   const navLinks = document.getElementById('navLinks');
-  hamburgerBtn.addEventListener('click', ()=> navLinks.classList.toggle('open'));
-  navLinks.querySelectorAll('a').forEach(a=> a.addEventListener('click', ()=> navLinks.classList.remove('open')));
+  function setNavigationOpen(open) {
+    navLinks.classList.toggle('open', open);
+    hamburgerBtn.setAttribute('aria-expanded', String(open));
+  }
+  hamburgerBtn.addEventListener('click', () => setNavigationOpen(!navLinks.classList.contains('open')));
+  navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setNavigationOpen(false)));
 
   // ================= ข้อมูลสินค้า/หมวดหมู่/โปรโมชั่น — ดึงจาก Google Sheets จริงผ่าน Apps Script =================
   // ไอคอน/หน่วยแสดงผลต่อ "ประเภทสินค้า" (ไม่มีในสคีมา backend เพราะเป็นเรื่องดีไซน์ล้วน)
@@ -1174,6 +1183,7 @@
       });
       const {product, imageIndex} = frames[selected];
       slideName.textContent = product.name;
+      slideName.title = product.name;
       meta.textContent = product.price + ' บาท · รูป ' + (imageIndex + 1) + '/' + product.images.length;
       inquiry.href = 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_OA_ID) + '/?' +
         encodeURIComponent('สนใจ ' + product.name + ' รหัส ' + product.code + ' ค่ะ');
