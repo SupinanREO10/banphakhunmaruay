@@ -452,6 +452,166 @@
   .photo-hint{text-align:center;font-size:13px;color:#e7d6c5;margin:0 8px 8px}
   #photoCount{min-width:46px;text-align:center}
   body:has(.photo-dialog[open]){overflow:hidden}
+
+  /* Editorial storefront draft */
+  .hero{
+    padding:clamp(42px,7vw,105px) 0 46px;
+    background:radial-gradient(ellipse at 75% 28%,#475264 0%,transparent 52%),linear-gradient(145deg,#111a28,#25364a 72%,#182432);
+  }
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(22px,5vw,76px)}
+  .hero h1{font-size:clamp(36px,5.8vw,78px);line-height:1.22;letter-spacing:-.025em}
+  .hero p.lead{max-width:35ch;font-size:clamp(15px,1.6vw,19px);margin-bottom:24px}
+  .hero-actions .btn{min-height:50px}
+  .hero-actions .btn-outline{border-color:#ded4b8;color:#fff8e8}
+  .hero-visual{min-width:0}
+  .hero-slider{min-height:0;aspect-ratio:4/5;max-height:660px;background:#111b28;border-radius:18px;
+    overflow:hidden;border:1px solid #cdbb9052;box-shadow:0 30px 85px #090f1b70}
+  .hero-slide,.hero-slide.active{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;transform:none}
+  .hero-slider .hero-slide .feat-card{position:relative;width:100%;height:100%;padding:0;overflow:hidden;border:0;border-radius:0}
+  .hero-slide .feat-icon,.hero-slide .view-photo{width:100%;height:100%;margin:0;display:grid;place-items:center}
+  .hero-slide .view-photo .feature-photo{width:100%;height:100%;max-height:none;object-fit:cover;filter:none}
+  .hero-slide .feature-info{position:absolute;inset:auto 0 0;padding:62px 20px 16px;background:linear-gradient(transparent,#0b1422ee);
+    text-align:left;pointer-events:none;color:#fff8e8}
+  .hero-slide .feature-info .feat-name{font-size:clamp(16px,2vw,22px);margin:4px 0}
+  .hero-slide .feature-info .feat-price{font-size:16px}
+  .hero-slide .feature-info .feature-action{font-size:12px;color:#fff3d8}
+  #catalog{background:#fcf9f3;scroll-margin-top:76px}
+  #catalog .section-head h2{font-size:clamp(24px,4vw,42px)}
+  #catalog .card{border-color:#e9e1cf;box-shadow:0 10px 28px #352c190c}
+  #catalog .card-media{background:#f1eadc}
+  #catalog .card:focus-within{outline:2px solid var(--gold)}
+  .cat-tabs .cat-tab,.sub-filters .chip{font:inherit;cursor:pointer}
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:minmax(0,1fr);text-align:left}
+    .hero p.lead{margin-left:0;margin-right:0}
+    .hero-actions{justify-content:flex-start}
+    .hero-slider{aspect-ratio:4/3}
+  }
+  @media (max-width:560px){
+    .hero{padding-top:30px;padding-bottom:24px}
+    .hero-grid{gap:20px}
+    .hero h1{font-size:clamp(32px,9vw,44px);margin-bottom:9px}
+    .hero p.lead{margin-bottom:15px}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .hero-actions .btn{font-size:13px;padding:9px 7px;min-height:44px}
+    .hero-slider{border-radius:12px}
+    .hero-slide .feature-info{padding:48px 12px 12px}
+    #catalog .cat-tabs{display:flex;flex-wrap:wrap;gap:6px}
+    #catalog .cat-tab{font-size:13px;padding:8px 10px;min-height:44px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-slide,.card,.reveal{transition:none}}
+
+
+  :root{--metal:#e7c87d;--night:#101923;--paper:#fbf8f1}
+  .hero{isolation:isolate;background:radial-gradient(ellipse at 73% 31%,#42534f 0,transparent 52%),linear-gradient(125deg,#101923,#1c3138 74%,#141e28);padding:clamp(36px,7vw,94px) 0 48px}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.24;background:repeating-linear-gradient(118deg,transparent 0 16px,#edcc8215 17px,transparent 18px 34px)}
+  .hero-grid{gap:clamp(18px,5.4vw,80px)}
+  .hero h1{font-size:clamp(40px,6vw,87px);line-height:1.08;text-wrap:balance}
+  .hero h1 em{color:var(--metal)}
+  .hero .lead{color:#f2eee3;line-height:1.72}
+  .hero-visual{position:relative}
+  .hero-slider{border:1px solid #dcc18b83;border-radius:20px;box-shadow:0 28px 65px #060b1370}
+  .hero-visual::after{content:"";position:absolute;inset:9px;pointer-events:none;border:1px solid #fff5;border-radius:14px}
+  .hero-tag{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--metal);font-weight:600}
+  .hero-tag::before{content:"";width:25px;height:1px;background:currentColor}
+  .hero-actions .btn{white-space:normal;text-align:center}
+  .finder{background:#e9e4d8;padding:clamp(22px,5vw,66px) 0;color:var(--night);scroll-margin-top:80px}
+  .finder-frame{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.35fr);gap:0;border-radius:22px;overflow:hidden;border:1px solid #cfc6b2;box-shadow:0 20px 55px #382b2012}
+  .finder-options{padding:clamp(18px,3vw,34px);background:var(--night);color:#fffaf0}
+  .finder-options h2{color:#fffaf0;font-size:clamp(23px,3.2vw,39px);line-height:1.22;margin:0 0 9px}
+  .finder-options p{font-size:14px;color:#e4ded2;margin-bottom:16px}
+  .finder-options label{display:block;font-size:14px;font-weight:600;color:#fff6e0;margin:12px 0 5px}
+  .finder-options select{width:100%;min-height:46px;padding:8px 10px;color:var(--night);background:var(--paper);border:1px solid #ffe0a46b;border-radius:9px;font:inherit;font-size:16px}
+  .finder-options .finder-reset{border:0;background:none;color:#efd5a2;font:inherit;min-height:44px;text-decoration:underline;cursor:pointer;margin-top:9px}
+  .finder-results{padding:clamp(17px,3.4vw,40px);background:var(--paper);min-width:0}
+  .finder-result-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px;margin-bottom:13px}
+  .finder-result-head h3{font-size:clamp(18px,2vw,26px);margin:0}
+  #finderSummary{font-size:14px;color:#544c41}
+  .finder-match{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #e1d8c7;align-items:center}
+  .finder-match .view-photo{display:block;aspect-ratio:4/5;height:auto;background:#e8dfd0;border-radius:9px;overflow:hidden}
+  .finder-match img{height:100%;width:100%;object-fit:cover}
+  .finder-match h4{font-size:17px;line-height:1.42;margin:0 0 5px}
+  .finder-meta{color:#544c41;font-size:13px;margin-bottom:8px}
+  .finder-match .btn,.finder-empty .btn{font-size:13px;min-height:44px;white-space:normal;text-align:center}
+  .finder-empty{padding:20px 0;border-top:1px solid #e1d8c7}
+  .finder-empty p{margin:0 0 12px}
+  .finder-results a:focus-visible,.finder select:focus-visible,.finder button:focus-visible{outline:2px solid #b1822c;outline-offset:3px}
+  @media(max-width:760px){.finder-frame{grid-template-columns:1fr}.finder-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.finder-options h2,.finder-options p{grid-column:1/-1}.finder-options p{margin-bottom:3px}.finder-options .finder-reset{text-align:left}.finder-match{grid-template-columns:80px minmax(0,1fr)}}
+  @media(prefers-reduced-motion:no-preference){.hero-grid>div:first-child{animation:maruay-enter .7s ease-out both}@keyframes maruay-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+
+
+  .card-media.has-gallery{display:block;isolation:isolate;overflow:hidden}
+  .card-media.has-gallery .badge{z-index:2}
+  .product-rail{position:absolute;inset:0;display:flex;overflow:auto;scroll-snap-type:x mandatory;
+    scrollbar-width:none;overscroll-behavior-x:contain;background:#f0e9d9}
+  .product-rail::-webkit-scrollbar{display:none}
+  .product-rail .view-photo{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+  .product-rail img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .48s cubic-bezier(.2,.65,.3,1)}
+  @media(hover:hover){.product-rail .view-photo:hover img{transform:scale(1.035)}}
+  .gallery-toolbar{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;
+    gap:8px;padding:35px 10px 10px;background:linear-gradient(transparent,#0e1b28d9);pointer-events:none}
+  .gallery-controls{display:flex;align-items:center;gap:4px;pointer-events:auto}
+  .gallery-controls button,.gallery-expand{
+    border:1px solid #fff5;border-radius:999px;background:#0b1729bd;color:#fff;
+    display:grid;place-items:center;font:inherit;min-width:44px;min-height:44px;cursor:pointer}
+  .gallery-controls button{font-size:21px}
+  .gallery-controls button:disabled{opacity:.46;cursor:default}
+  .gallery-expand{padding:0 11px;pointer-events:auto;font-size:12px}
+  .gallery-index{font-variant-numeric:tabular-nums;font-size:12px;color:#fff;min-width:32px;text-align:center}
+  .photo-filmstrip{display:flex;justify-content:center;gap:6px;padding:6px 12px;overflow-x:auto;flex:none}
+  .photo-filmstrip[hidden]{display:none}
+  .photo-dialog .photo-thumb{padding:2px;min-width:52px;min-height:54px;flex:none;border:2px solid transparent;background:#514537}
+  .photo-dialog .photo-thumb[aria-current="true"]{border-color:#ffe1a2;background:#ffe1a2}
+  .photo-thumb img{display:block;width:47px;height:52px;object-fit:cover;border-radius:5px;pointer-events:none}
+  @media(max-width:480px){.gallery-toolbar{padding-inline:7px}.gallery-expand{padding-inline:8px}.gallery-controls{gap:2px}}
+  @media(prefers-reduced-motion:reduce){.product-rail img{transition:none}}
+
+
+  #top.hero{background:radial-gradient(ellipse at 48% 54%,#fffaf0,#f0e8d8 78%,#ece0ca);color:#232832;padding:24px 0 38px}
+  #top.hero::before{opacity:.2;background:repeating-linear-gradient(138deg,transparent 0 16px,#aa8d5822 17px,transparent 18px 34px)}
+  .silk-stage{max-width:1240px;margin:auto;padding:0 18px}
+  .stage-head{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+  #top .stage-head h1{font-size:clamp(26px,4.1vw,53px);line-height:1.18;margin:0;color:#172732}
+  .stage-head a{color:#243c3c;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+  .look-rail{height:clamp(340px,48vw,640px);position:relative;perspective:1100px;isolation:isolate;touch-action:pan-y;overflow:clip;
+    --look-spacing:clamp(105px,22vw,282px);--look-width:clamp(165px,30vw,390px)}
+  .look-rail::before{content:"";position:absolute;inset:14% 3% 10%;background:radial-gradient(ellipse,#fffdf7 3%,#fffdf700 71%);pointer-events:none}
+  .look-rail::after{content:"";position:absolute;inset:auto 5% 7% 5%;height:25px;background:radial-gradient(ellipse,#1d1a132e,transparent 70%);pointer-events:none;z-index:-1}
+  .look-card{
+    position:absolute;left:50%;top:50%;width:var(--look-width);height:82%;padding:0;border:1px solid #fff9;border-radius:12px;
+    background:#decfb3;cursor:pointer;overflow:hidden;box-shadow:0 19px 38px #21170f53;
+    transform:translate(-50%,-50%) translateX(calc(var(--offset) * var(--look-spacing))) rotateY(var(--angle)) scale(var(--scale));
+    transform-origin:center;transition:transform .58s cubic-bezier(.22,.74,.22,1),opacity .4s,filter .5s;
+    opacity:var(--opacity);z-index:var(--depth);filter:saturate(var(--saturation));
+  }
+  .look-card img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .look-card[aria-current="true"]{cursor:zoom-in}
+  .look-card[hidden]{display:none}
+  .stage-caption{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:auto;max-width:920px}
+  .stage-current{text-align:center;max-width:min(56vw,480px);min-width:0}
+  .stage-current h2{font-size:clamp(16px,2.6vw,26px);margin:0;color:#192d38;overflow-wrap:anywhere}
+  .stage-current p{font-size:13px;color:#555c5a;margin:5px 0}
+  .stage-caption>button{justify-self:center;min-width:44px;min-height:44px;border:1px solid #8f8170;background:#fff9ed;
+    color:#243a40;border-radius:50%;font:inherit;font-size:23px;cursor:pointer}
+  .stage-caption>button:disabled{opacity:.4;cursor:default}
+  .stage-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stage-actions a,.stage-actions button{min-height:44px}
+  .stage-actions [hidden],.stage-caption [hidden]{display:none}
+  .stage-slider-wrap{display:flex;justify-content:center;margin-top:10px}
+  #stageSlider{width:min(70%,440px);accent-color:#284348}
+  .stage-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .stage-empty[hidden]{display:none}
+  .stage-empty img{width:min(240px,55%);margin:auto}
+  @media(max-width:620px){
+    .silk-stage{padding:0 12px}
+    .look-rail{height:clamp(280px,86vw,500px);--look-spacing:clamp(114px,39vw,220px);--look-width:clamp(145px,57vw,260px)}
+    .look-card{height:83%;border-radius:9px}
+    .stage-caption{gap:7px;grid-template-columns:48px 1fr 48px}
+    .stage-current{max-width:none}
+    .stage-actions .btn{padding:8px 12px;font-size:13px;white-space:normal;text-align:center}
+  }
+  @media(prefers-reduced-motion:reduce){.look-card{transition:none}}
+
 </style>
 </head>
 <body>
@@ -460,12 +620,13 @@
 <header>
   <div class="nav-wrap">
     <a class="brand" href="#top">
-      <img src="logo หลัก.png" alt="โลโก้บ้านผ้าคุณมารวย" />
+      <img src="logo บ้านผ้าคุณมารวย.png" alt="โลโก้บ้านผ้าคุณมารวย" />
       <div class="brand-text">บ้านผ้าคุณมารวย<span>ผ้าไหมไทยแท้ · ชุดผ้าไทยตัดสำเร็จ</span></div>
     </a>
     <nav class="links" id="navLinks">
       <a href="#new">สินค้าใหม่</a>
       <a href="#secondhand">สินค้ามือสอง</a>
+      <a href="#silkFinder">ตัวช่วยเลือกผ้าไหม</a>
       <a href="#catalog">แคตตาล็อกทั้งหมด</a>
       <a href="#howto">วิธีสั่งซื้อ</a>
       <a href="#contact">ติดต่อร้าน</a>
@@ -479,30 +640,31 @@
 </header>
 
 <!-- ================= HERO ================= -->
+
 <section class="hero" id="top">
-  <div class="container hero-grid">
-    <div>
-      <span class="eyebrow" style="color:var(--gold-light)">หัตถศิลป์ผ้าไหมไทย ตั้งแต่รุ่นสู่รุ่น</span>
-      <h1>ผ้าไหมไทยแท้ และชุดผ้าไทย<br><em>คัดสรรทุกผืนด้วยใจ</em></h1>
-      <p class="lead">บ้านผ้าคุณมารวย จำหน่ายผ้าไหมและชุดผ้าไทยตัดสำเร็จ ทั้งสินค้าใหม่มือ 1 และสินค้ามือสองชิ้นพิเศษหายาก สีสันสวยงามคมชัดตรงปก สั่งซื้อง่าย พูดคุยกับแม่ค้าได้โดยตรงผ่าน LINE</p>
-      <div class="hero-actions">
-        <a href="#new" class="btn btn-gold">ดูสินค้าใหม่ มือ 1</a>
-        <a href="#secondhand" class="btn btn-outline">ดูสินค้ามือสอง</a>
-      </div>
-      <div class="hero-badge-row">
-        <div class="hero-badge"><span class="dot"></span>ผ้าไหมแท้ คัดสรรคุณภาพ</div>
-        <div class="hero-badge"><span class="dot"></span>ชำระผ่าน PromptPay ปลอดภัย</div>
-        <div class="hero-badge"><span class="dot"></span>แชตสั่งซื้อได้ทันที ไม่ต้องกรอกฟอร์ม</div>
+  <div class="silk-stage">
+    <div class="stage-head">
+      <h1>ชมผ้าไหมทีละลาย</h1>
+      <a href="#silkFinder">เลือกตามงบและประเภทผ้า</a>
+    </div>
+    <div class="look-rail" id="lookRail" aria-label="เวทีภาพสินค้า" tabindex="0">
+      <div class="stage-empty" id="lookEmpty">
+        <img src="logo บ้านผ้าคุณมารวย.png" alt="บ้านผ้าคุณมารวย">
       </div>
     </div>
-    <div class="hero-visual">
-      <div class="hero-slider" id="heroSlider">
-        <div class="hero-slide active">
-          <img src="logo หลัก.png" alt="บ้านผ้าคุณมารวย" style="width:100%; max-width:340px; margin:0 auto;" />
-        </div>
+    <div class="stage-caption" id="stageCaption">
+      <button id="stagePrev" type="button" aria-label="ภาพก่อนหน้า" disabled>‹</button>
+      <div class="stage-current" aria-live="polite">
+        <h2 id="stageName">บ้านผ้าคุณมารวย</h2>
+        <p id="stageMeta">ผ้าไหมไทยและชุดผ้าไทย</p>
       </div>
-      <div class="hero-slider-dots" id="heroDots"></div>
-      <div class="hero-slide-label" id="heroSlideLabel"></div>
+      <button id="stageNext" type="button" aria-label="ภาพถัดไป" disabled>›</button>
+    </div>
+    <div class="stage-slider-wrap"><input id="stageSlider" aria-label="เลื่อนไปยังภาพสินค้า" type="range" min="0" max="0" value="0" hidden></div>
+    <div class="stage-actions">
+      <button id="stageZoom" type="button" class="btn btn-outline" hidden>ขยายดูเนื้อผ้า</button>
+      <a id="stageInquiry" class="btn btn-line" target="_blank" rel="noopener" hidden>สอบถามใน LINE</a>
+      <a href="#catalog" class="btn btn-gold">ดูสินค้าทั้งหมด</a>
     </div>
   </div>
 </section>
@@ -531,6 +693,32 @@
       <div class="cd-box"><span id="cdM">00</span><small>นาที</small></div>
       <div class="cd-sep">:</div>
       <div class="cd-box"><span id="cdS">00</span><small>วินาที</small></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="silkFinder" class="finder" aria-labelledby="finderTitle">
+  <div class="container finder-frame">
+    <form class="finder-options" id="finderForm">
+      <h2 id="finderTitle">ตัวช่วยเลือกผ้าไหม</h2>
+      <p>เลือกเงื่อนไข แล้วดูสินค้าที่ตรงกับคุณได้ทันที</p>
+      <div><label for="finderCondition">สภาพสินค้า</label><select id="finderCondition">
+        <option value="all">ทุกสภาพ</option><option value="new">สินค้าใหม่</option><option value="second">สินค้ามือสอง</option>
+      </select></div>
+      <div><label for="finderBudget">งบสูงสุด</label><select id="finderBudget">
+        <option value="0">ไม่จำกัดงบ</option><option value="1000">1,000 บาท</option><option value="2500">2,500 บาท</option><option value="5000">5,000 บาท</option><option value="10000">10,000 บาท</option>
+      </select></div>
+      <div><label for="finderType">ประเภทผ้า</label><select id="finderType"><option value="all">ทุกประเภท</option></select></div>
+      <div><label for="finderAvailability">สถานะ</label><select id="finderAvailability">
+        <option value="ready">พร้อมสั่งซื้อ</option><option value="all">ทุกสถานะ</option>
+      </select></div>
+      <button type="reset" class="finder-reset">ล้างตัวกรอง</button>
+    </form>
+    <div class="finder-results">
+      <div class="finder-result-head"><h3>รายการที่ตรงเงื่อนไข</h3><span id="finderSummary" role="status">กำลังโหลดสินค้า…</span></div>
+      <div id="finderMatches"></div>
+      <a class="btn btn-outline btn-sm" href="#catalog">ดูแคตตาล็อกทั้งหมด</a>
     </div>
   </div>
 </section>
@@ -614,7 +802,7 @@
   <div class="container">
     <div class="footer-grid">
       <div>
-        <div class="f-brand"><img src="logo หลัก.png" alt="โลโก้" /><span>บ้านผ้าคุณมารวย</span></div>
+        <div class="f-brand"><img src="logo บ้านผ้าคุณมารวย.png" alt="โลโก้" /><span>บ้านผ้าคุณมารวย</span></div>
         <p>ผ้าไหมไทยแท้ และชุดผ้าไทยตัดสำเร็จ เลือกชมสินค้าใหม่และสินค้ามือสองได้ที่บ้านผ้าคุณมารวย</p>
       </div>
       <div>
@@ -660,6 +848,7 @@
   </div>
   <div class="photo-loading" id="photoLoading" role="status" hidden><span>กำลังโหลดภาพขนาดใหญ่…</span></div>
   </div>
+  <div id="photoFilmstrip" class="photo-filmstrip" aria-label="รูปย่อสินค้า" hidden></div>
   <div class="photo-controls">
     <button type="button" id="photoPrevious" aria-label="รูปก่อนหน้า">‹</button>
     <span id="photoCount" aria-live="polite"></span>
@@ -768,6 +957,75 @@
     });
   }
 
+
+  function mountProductGallery(media, product) {
+    const images = product.images;
+    const initial = media.querySelector('.view-photo');
+    if (!initial || !images.length) return;
+    media.classList.add('has-gallery');
+    const rail = document.createElement('div');
+    rail.className = 'product-rail';
+    rail.setAttribute('aria-label', 'แกลเลอรีรูปสินค้า');
+    initial.replaceWith(rail);
+    images.forEach((source, index) => {
+      const slide = document.createElement('button');
+      slide.type = 'button';
+      slide.className = 'view-photo';
+      slide.setAttribute('aria-label', 'ขยายรูปที่ ' + (index + 1) + ' ของ ' + product.name);
+      const img = document.createElement('img');
+      img.src = source;
+      img.alt = product.name + ' รูปที่ ' + (index + 1);
+      img.loading = 'lazy';
+      img.draggable = false;
+      img.referrerPolicy = 'no-referrer';
+      slide.append(img);
+      slide.addEventListener('click', () => openProductPhotos(product, index));
+      rail.append(slide);
+    });
+
+    let selected = 0;
+    const toolbar = document.createElement('div');
+    toolbar.className = 'gallery-toolbar';
+    const controls = document.createElement('div');
+    controls.className = 'gallery-controls';
+    const previous = document.createElement('button');
+    previous.type = 'button';
+    previous.textContent = '‹';
+    previous.setAttribute('aria-label', 'รูปก่อนหน้า');
+    const counter = document.createElement('span');
+    counter.className = 'gallery-index';
+    counter.setAttribute('aria-live', 'polite');
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.textContent = '›';
+    next.setAttribute('aria-label', 'รูปถัดไป');
+    const expand = document.createElement('button');
+    expand.type = 'button';
+    expand.className = 'gallery-expand';
+    expand.textContent = 'ขยายรูป';
+    expand.addEventListener('click', () => openProductPhotos(product, selected));
+    if (images.length > 1) controls.append(previous, counter, next);
+    toolbar.append(controls, expand);
+    media.append(toolbar);
+
+    function updateActive(index) {
+      selected = Math.max(0, Math.min(images.length - 1, index));
+      counter.textContent = (selected + 1) + '/' + images.length;
+      previous.disabled = selected === 0;
+      next.disabled = selected === images.length - 1;
+    }
+    function move(step) {
+      updateActive(selected + step);
+      rail.scrollTo({left: selected * rail.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    }
+    rail.addEventListener('scroll', () => {
+      if (rail.clientWidth) updateActive(Math.round(rail.scrollLeft / rail.clientWidth));
+    }, {passive:true});
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    updateActive(0);
+  }
+
   function renderProducts(){
     grid.innerHTML = "";
     const filtered = PRODUCTS
@@ -815,30 +1073,7 @@
             : `<a class="btn btn-outline btn-sm btn-block" href="${safeAttr(SHOP_LINE_LINK)}" target="_blank" rel="noopener">สอบถามสินค้าใกล้เคียง</a>`}
         </div>
       `;
-      const photo = card.querySelector('img');
-      if (photo) {
-        let selectedPhoto = 0;
-        card.querySelector('.view-photo').addEventListener('click', () => openProductPhotos(p, selectedPhoto));
-        photo.onerror = () => { photo.alt = 'โหลดรูปไม่ได้'; };
-        if (p.images.length > 1) {
-          const gallery = document.createElement('div');
-          gallery.style.cssText = 'display:flex;gap:6px;justify-content:center;padding:8px';
-          p.images.forEach((url, i) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.setAttribute('aria-label', 'ดูรูปที่ ' + (i + 1));
-            button.style.cssText = 'padding:2px;background:white;border:1px solid var(--gold);cursor:pointer';
-            button.innerHTML = `<img src="${safeAttr(url)}" alt="" draggable="false" referrerpolicy="no-referrer" style="width:48px;height:48px;object-fit:cover">`;
-            button.addEventListener('click', () => {
-              selectedPhoto = i;
-              photo.src = url;
-              photo.alt = p.name + ' รูปที่ ' + (i + 1);
-            });
-            gallery.appendChild(button);
-          });
-          card.querySelector('.card-media').after(gallery);
-        }
-      }
+      mountProductGallery(card.querySelector('.card-media'), p);
       grid.appendChild(card);
     });
   }
@@ -869,56 +1104,119 @@
   });
 
   // ================= Hero: สไลด์สินค้าแนะนำอัตโนมัติ =================
-  function heroSlider(){
-    const slider = document.getElementById('heroSlider');
-    const dotsWrap = document.getElementById('heroDots');
-    const label = document.getElementById('heroSlideLabel');
-    const featured = PRODUCTS.slice(0, 4).map(mapProductForCard);
-    if (!featured.length) return;
-    slider.innerHTML = ""; dotsWrap.innerHTML = "";
 
-    featured.forEach((p, i)=>{
-      const slide = document.createElement('div');
-      slide.className = 'hero-slide' + (i === 0 ? ' active' : '');
-      const badgeText = p.cat === 'new' ? 'สินค้าใหม่ มือ 1' : 'สินค้ามือสอง';
-      slide.innerHTML = `
-        <div class="feat-card">
-          <div class="feat-icon">${p.images.length ? `<button type="button" class="view-photo" aria-label="ขยายรูป ${safeAttr(p.name)}"><img src="${safeAttr(p.images[0])}" alt="${safeAttr(p.name)}" draggable="false" style="display:block;margin:auto;max-width:100%;max-height:150px;object-fit:contain" referrerpolicy="no-referrer"></button>` : p.icon}</div>
-          <span class="feat-badge">${badgeText}</span>
-          <div class="feat-name">${escapeHtml(p.name)}</div>
-          <div class="feat-price">${p.price} บาท</div>
-        </div>`;
-      slide.querySelector('.view-photo')?.addEventListener('click', () => openProductPhotos(p, 0));
-      slider.appendChild(slide);
+  function makeStageFrames(products) {
+    const available = products.map(mapProductForCard).filter(p => p.images.length);
+    const covers = available.map(product => ({product, imageIndex: 0}));
+    const angles = available.length < 5
+      ? available.flatMap(product => product.images.slice(1).map((_, index) => ({product, imageIndex: index + 1})))
+      : [];
+    return covers.concat(angles).slice(0, 18);
+  }
 
-      const dot = document.createElement('div');
-      dot.className = 'hdot' + (i === 0 ? ' active' : '');
-      dot.addEventListener('click', ()=> showSlide(i));
-      dotsWrap.appendChild(dot);
+  function stageOffset(index, selected, total) {
+    const direct = index - selected;
+    if (total < 3 || Math.abs(direct) <= total / 2) return direct;
+    return direct > 0 ? direct - total : direct + total;
+  }
+
+  function initSilkStage() {
+    const frames = makeStageFrames(PRODUCTS);
+    if (!frames.length) return;
+    const stage = document.getElementById('lookRail');
+    const slideName = document.getElementById('stageName');
+    const meta = document.getElementById('stageMeta');
+    const previous = document.getElementById('stagePrev');
+    const next = document.getElementById('stageNext');
+    const slider = document.getElementById('stageSlider');
+    const zoomButton = document.getElementById('stageZoom');
+    const inquiry = document.getElementById('stageInquiry');
+    document.getElementById('lookEmpty').hidden = true;
+    let selected = 0;
+    let touchStart = null;
+    let suppressClickUntil = 0;
+    const cards = frames.map(({product, imageIndex}, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'look-card';
+      const img = document.createElement('img');
+      img.src = product.images[imageIndex];
+      img.alt = product.name + ' รูปที่ ' + (imageIndex + 1);
+      img.decoding = 'async';
+      img.loading = index < 3 ? 'eager' : 'lazy';
+      img.draggable = false;
+      img.referrerPolicy = 'no-referrer';
+      card.append(img);
+      card.addEventListener('click', () => {
+        if (Date.now() < suppressClickUntil) return;
+        if (index === selected) openProductPhotos(product, imageIndex);
+        else select(index);
+      });
+      stage.append(card);
+      return card;
     });
 
-    const slides = slider.querySelectorAll('.hero-slide');
-    const dots = dotsWrap.querySelectorAll('.hdot');
-    let idx = 0;
-    let timer;
+    function select(index) {
+      selected = (index + frames.length) % frames.length;
+      cards.forEach((card, i) => {
+        const offset = stageOffset(i, selected, frames.length);
+        const distance = Math.abs(offset);
+        card.hidden = distance > 3;
+        card.setAttribute('aria-current', String(i === selected));
+        card.setAttribute('aria-label', (i === selected ? 'ขยาย ' : 'เลือก ') + frames[i].product.name + ' รูปที่ ' + (frames[i].imageIndex + 1));
+        card.tabIndex = distance <= 1 ? 0 : -1;
+        card.style.setProperty('--offset', offset);
+        card.style.setProperty('--angle', (-Math.sign(offset) * 37) + 'deg');
+        card.style.setProperty('--scale', String(1 - Math.min(distance, 3) * 0.15));
+        card.style.setProperty('--opacity', String(1 - Math.min(distance, 3) * 0.22));
+        card.style.setProperty('--saturation', String(1 - Math.min(distance, 3) * 0.15));
+        card.style.setProperty('--depth', String(5 - distance));
+      });
+      const {product, imageIndex} = frames[selected];
+      slideName.textContent = product.name;
+      meta.textContent = product.price + ' บาท · รูป ' + (imageIndex + 1) + '/' + product.images.length;
+      inquiry.href = 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_OA_ID) + '/?' +
+        encodeURIComponent('สนใจ ' + product.name + ' รหัส ' + product.code + ' ค่ะ');
+      slider.value = String(selected);
+      slider.setAttribute('aria-valuetext', (selected + 1) + ' จาก ' + frames.length);
+    }
 
-    function showSlide(i){
-      slides[idx].classList.remove('active');
-      dots[idx].classList.remove('active');
-      idx = (i + slides.length) % slides.length;
-      slides[idx].classList.add('active');
-      dots[idx].classList.add('active');
-      label.textContent = idx === 0 ? 'บ้านผ้าคุณมารวย' : 'สินค้าแนะนำประจำสัปดาห์';
-      resetTimer();
-    }
-    function resetTimer(){
-      clearInterval(timer);
-      timer = setInterval(()=> showSlide(idx + 1), 4200);
-    }
-    label.textContent = 'บ้านผ้าคุณมารวย';
-    resetTimer();
-    slider.parentElement.addEventListener('mouseenter', ()=> clearInterval(timer));
-    slider.parentElement.addEventListener('mouseleave', resetTimer);
+    previous.disabled = frames.length < 2;
+    next.disabled = frames.length < 2;
+    slider.hidden = frames.length < 2;
+    slider.max = String(frames.length - 1);
+    zoomButton.hidden = false;
+    inquiry.hidden = false;
+    previous.addEventListener('click', () => select(selected - 1));
+    next.addEventListener('click', () => select(selected + 1));
+    slider.addEventListener('input', () => select(Number(slider.value)));
+    zoomButton.addEventListener('click', () => {
+      const {product, imageIndex} = frames[selected];
+      openProductPhotos(product, imageIndex);
+    });
+    stage.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || frames.length < 2) return;
+      event.preventDefault();
+      select(selected + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    stage.addEventListener('pointerdown', event => {
+      if (event.isPrimary && event.button === 0) touchStart = {x:event.clientX, y:event.clientY};
+    });
+    stage.addEventListener('pointercancel', () => { touchStart = null; });
+    stage.addEventListener('pointerup', event => {
+      if (!touchStart) return;
+      const horizontal = event.clientX - touchStart.x;
+      const vertical = event.clientY - touchStart.y;
+      touchStart = null;
+      if (frames.length > 1 && Math.abs(horizontal) > 38 && Math.abs(horizontal) > Math.abs(vertical)) {
+        suppressClickUntil = Date.now() + 420;
+        select(selected + (horizontal < 0 ? 1 : -1));
+      }
+    });
+    stage.addEventListener('contextmenu', event => {
+      if (event.target.closest('.look-card')) event.preventDefault();
+    });
+    select(0);
   }
 
   // ================= Flash Sale: ใช้โปรโมชั่นจริงจากแท็บ promotions (แบบวันเดียว start === end) =================
@@ -961,6 +1259,112 @@
   });
 
   // ================= โหลดข้อมูลจริงจาก Apps Script Web App แล้วค่อยเรนเดอร์ทุกส่วน =================
+
+  const finderForm = document.getElementById('finderForm');
+  const finderType = document.getElementById('finderType');
+  const finderMatches = document.getElementById('finderMatches');
+  const finderSummary = document.getElementById('finderSummary');
+
+  function finderCriteria() {
+    return {
+      condition: document.getElementById('finderCondition').value,
+      budget: Number(document.getElementById('finderBudget').value),
+      type: finderType.value,
+      available: document.getElementById('finderAvailability').value === 'ready'
+    };
+  }
+
+  function matchingSilks(products, criteria) {
+    return products.filter(product => {
+      const price = Number(product.price);
+      return (criteria.condition === 'all' || product.mainCat === criteria.condition)
+        && (criteria.type === 'all' || product.type === criteria.type)
+        && (!criteria.budget || (Number.isFinite(price) && price > 0 && price <= criteria.budget))
+        && (!criteria.available || product.status === 'คงเหลือ');
+    });
+  }
+
+  function prepareLineInquiry(product, criteria) {
+    const intro = product
+      ? 'สนใจ ' + product.name + ' รหัส ' + product.code + ' ค่ะ ขอสอบถามรายละเอียดเพิ่มเติม'
+      : 'กำลังหาผ้าไหมค่ะ ช่วยแนะนำสินค้าที่ตรงกับเงื่อนไขนี้ได้ไหมคะ';
+    const condition = {new: 'สินค้าใหม่', second: 'สินค้ามือสอง'}[criteria.condition];
+    const notes = [
+      condition,
+      criteria.type !== 'all' ? criteria.type : '',
+      criteria.budget ? 'งบไม่เกิน ' + criteria.budget.toLocaleString('th-TH') + ' บาท' : ''
+    ].filter(Boolean);
+    const message = notes.length ? intro + '\n' + notes.join(' · ') : intro;
+    return 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_OA_ID) + '/?' + encodeURIComponent(message);
+  }
+
+  function updateSilkFinder() {
+    const criteria = finderCriteria();
+    const matches = matchingSilks(PRODUCTS, criteria);
+    finderMatches.replaceChildren();
+    finderSummary.textContent = 'พบ ' + matches.length + ' รายการ' + (matches.length > 3 ? ' · แสดง 3 รายการแรก' : '');
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'finder-empty';
+      empty.innerHTML = '<p>ยังไม่มีสินค้าที่ตรงกับเงื่อนไขนี้ ลองเปลี่ยนตัวกรอง หรือให้ร้านช่วยแนะนำค่ะ</p>';
+      const inquiry = document.createElement('a');
+      inquiry.className = 'btn btn-gold';
+      inquiry.href = prepareLineInquiry(null, criteria);
+      inquiry.textContent = 'ให้ร้านช่วยหาใน LINE';
+      inquiry.target = '_blank';
+      inquiry.rel = 'noopener';
+      empty.append(inquiry);
+      finderMatches.append(empty);
+      return;
+    }
+    for (const raw of matches.slice(0, 3)) {
+      const item = mapProductForCard(raw);
+      const card = document.createElement('article');
+      card.className = 'finder-match';
+      const media = document.createElement(item.images.length ? 'button' : 'div');
+      if (item.images.length) {
+        media.type = 'button';
+        media.className = 'view-photo';
+        media.setAttribute('aria-label', 'ขยายรูป ' + item.name);
+        const img = document.createElement('img');
+        img.src = item.images[0];
+        img.alt = item.name;
+        img.loading = 'lazy';
+        img.draggable = false;
+        img.referrerPolicy = 'no-referrer';
+        media.append(img);
+        media.addEventListener('click', () => openProductPhotos(item, 0));
+      } else {
+        media.className = 'card-media';
+        media.textContent = 'ยังไม่มีรูป';
+      }
+      const info = document.createElement('div');
+      const name = document.createElement('h4');
+      name.textContent = item.name;
+      const price = document.createElement('p');
+      price.className = 'finder-meta';
+      price.textContent = item.price + ' บาท · ' + item.status;
+      const inquiry = document.createElement('a');
+      inquiry.className = 'btn btn-gold';
+      inquiry.href = prepareLineInquiry(item, criteria);
+      inquiry.textContent = 'สอบถามรูปนี้ใน LINE';
+      inquiry.target = '_blank';
+      inquiry.rel = 'noopener';
+      info.append(name, price, inquiry);
+      card.append(media, info);
+      finderMatches.append(card);
+    }
+  }
+
+  function initSilkFinder() {
+    const types = [...new Set(PRODUCTS.map(item => item.type).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'th'));
+    for (const type of types) finderType.add(new Option(type, type));
+    finderForm.addEventListener('submit', event => event.preventDefault());
+    finderForm.addEventListener('change', updateSilkFinder);
+    finderForm.addEventListener('reset', () => setTimeout(updateSilkFinder, 0));
+    updateSilkFinder();
+  }
+
   (async function initStorefront(){
     try {
       if(typeof API_BASE_URL === 'undefined' || API_BASE_URL.indexOf('REPLACE_WITH') !== -1){
@@ -975,6 +1379,7 @@
       PROMOTIONS = data.promotions;
     } catch(err){
       console.error('โหลดข้อมูลร้านค้าไม่สำเร็จ:', err);
+      finderSummary.textContent = 'โหลดสินค้าไม่ได้ในขณะนี้';
       grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--brown-soft);">ไม่สามารถโหลดสินค้าได้ในขณะนี้ กรุณาทักแชต LINE เพื่อสอบถามสินค้าโดยตรง หรือลองรีเฟรชหน้าอีกครั้ง</p>`;
       document.getElementById('flashSaleSection').style.display = 'none';
       return;
@@ -982,7 +1387,8 @@
 
     const category = linkedCategories[location.hash];
     filterCategory(category || currentCat, Boolean(category));
-    heroSlider();
+    initSilkStage();
+    initSilkFinder();
     setupFlashSale();
   })();
 
